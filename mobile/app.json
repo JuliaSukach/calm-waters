@@ -36,8 +36,7 @@
     },
     "plugins": [
       "expo-dev-client",
-      "@bacons/apple-targets",
-      "./plugins/withSwift5Pods"
+      "@bacons/apple-targets"
     ]
   }
 }

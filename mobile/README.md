@@ -14,7 +14,7 @@ The widget updates whenever you change something in the app, and again at midnig
 
 ## You need
 
-- A Mac with **Xcode 16** or newer, plus its command line tools
+- A Mac with **Xcode 26** (tested setup: Xcode 26.2; Expo SDK 55), plus its command line tools
 - **CocoaPods 1.16.2+** (`brew install cocoapods`)
 - **Node 20+**
 - An Apple ID. With a free account the app must be reinstalled from Xcode every 7 days. A paid Apple Developer account removes that limit and lets you use TestFlight.
