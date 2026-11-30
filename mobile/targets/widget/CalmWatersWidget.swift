@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -21,6 +22,8 @@ struct CWEntry: TimelineEntry {
   let wins: Int     // urges ridden out (one plant or flower each)
   let forest: Bool
   let hasData: Bool
+  var tick: Int = 0     // animation step: fish swim, plants sway, bubbles rise between steps
+  var fed: Bool = false // just tapped "feed" (sea) or "rain" (forest)
 
   static let sample = CWEntry(date: Date(), streak: 12, total: 23, wins: 4, forest: false, hasData: true)
 }
@@ -37,7 +40,7 @@ private enum Calc {
     return f
   }()
 
-  static func entry(at date: Date) -> CWEntry {
+  static func entry(at date: Date, tick: Int = 0, fed: Bool = false) -> CWEntry {
     guard
       let raw = UserDefaults(suiteName: appGroup)?.string(forKey: "widget"),
       let json = raw.data(using: .utf8),
@@ -45,7 +48,7 @@ private enum Calc {
       let start = formatter.date(from: d.start),
       let since = formatter.date(from: d.since)
     else {
-      return CWEntry(date: date, streak: 0, total: 0, wins: 0, forest: false, hasData: false)
+      return CWEntry(date: date, streak: 0, total: 0, wins: 0, forest: false, hasData: false, tick: tick, fed: fed)
     }
     let today = cal.startOfDay(for: date)
     let streak = max(0, cal.dateComponents([.day], from: cal.startOfDay(for: start), to: today).day ?? 0)
@@ -57,28 +60,49 @@ private enum Calc {
       guard let next = cal.date(byAdding: .day, value: 1, to: day) else { break }
       day = next
     }
-    return CWEntry(date: date, streak: streak, total: total, wins: d.wins, forest: d.world == "forest", hasData: true)
+    return CWEntry(date: date, streak: streak, total: total, wins: d.wins, forest: d.world == "forest", hasData: true, tick: tick, fed: fed)
   }
 }
 
-// MARK: - Timeline: refresh now and at each of the next midnights
+// MARK: - Tap to feed the fish (aquarium) or make it rain (forest)
+
+struct FeedIntent: AppIntent {
+  static let title: LocalizedStringResource = "Feed the fish"
+  static let isDiscoverable = false
+
+  func perform() async throws -> some IntentResult {
+    UserDefaults(suiteName: appGroup)?.set(Date().timeIntervalSince1970, forKey: "fedAt")
+    return .result()
+  }
+}
+
+// MARK: - Timeline: a new animation step every 10 minutes for the next 6 hours
+
+private let step: TimeInterval = 600
 
 struct Provider: TimelineProvider {
   func placeholder(in context: Context) -> CWEntry { .sample }
 
   func getSnapshot(in context: Context, completion: @escaping (CWEntry) -> Void) {
-    let e = Calc.entry(at: Date())
+    let e = Calc.entry(at: Date(), tick: Int(Date().timeIntervalSince1970 / step))
     completion(context.isPreview && !e.hasData ? .sample : e)
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<CWEntry>) -> Void) {
     let now = Date()
-    var entries = [Calc.entry(at: now)]
-    var midnight = Calendar.current.startOfDay(for: now)
-    for _ in 0..<7 {
-      guard let next = Calendar.current.date(byAdding: .day, value: 1, to: midnight) else { break }
-      midnight = next
-      entries.append(Calc.entry(at: midnight.addingTimeInterval(5)))
+    let fedAt = UserDefaults(suiteName: appGroup)?.double(forKey: "fedAt") ?? 0
+    let fed = now.timeIntervalSince1970 - fedAt < 10
+    let nowTick = Int(now.timeIntervalSince1970 / step)
+    var entries = [Calc.entry(at: now, tick: nowTick, fed: fed)]
+    if fed {
+      // Let them eat for a minute, then swim on.
+      entries.append(Calc.entry(at: now.addingTimeInterval(60), tick: nowTick + 1))
+    }
+    for k in 1...36 {
+      let t = TimeInterval(nowTick + k) * step
+      let date = Date(timeIntervalSince1970: t + 2)
+      if let last = entries.last, date <= last.date { continue }
+      entries.append(Calc.entry(at: date, tick: nowTick + k + 1))
     }
     completion(Timeline(entries: entries, policy: .atEnd))
   }
@@ -88,6 +112,7 @@ struct Provider: TimelineProvider {
 
 private let sea = Color(red: 0.07, green: 0.31, blue: 0.36)
 private let foam = Color(red: 0.56, green: 0.85, blue: 0.80)
+private let weed = Color(red: 0.26, green: 0.70, blue: 0.48)
 private let fishColors: [Color] = [
   Color(red: 1.0, green: 0.70, blue: 0.28), Color(red: 1.0, green: 0.50, blue: 0.40),
   Color(red: 1.0, green: 0.82, blue: 0.40), Color(red: 0.31, green: 0.88, blue: 0.71),
@@ -100,65 +125,148 @@ private func rnd(_ i: Int, _ k: Int) -> Double {
   return x - floor(x)
 }
 
+/// A fish facing right; flip it with scaleEffect.
+private struct FishShape: Shape {
+  func path(in r: CGRect) -> Path {
+    var p = Path()
+    let bodyW = r.width * 0.68
+    p.addEllipse(in: CGRect(x: r.maxX - bodyW, y: r.minY, width: bodyW, height: r.height))
+    p.move(to: CGPoint(x: r.maxX - bodyW + 2, y: r.midY))
+    p.addLine(to: CGPoint(x: r.minX, y: r.minY + r.height * 0.05))
+    p.addLine(to: CGPoint(x: r.minX, y: r.maxY - r.height * 0.05))
+    p.closeSubpath()
+    return p
+  }
+}
+
+private struct Fish: Identifiable {
+  let id: Int
+  let x: CGFloat, y: CGFloat, s: CGFloat
+  let facing: CGFloat
+  let color: Color
+}
+
+private struct Tree: Identifiable {
+  let id: Int
+  let x: CGFloat, y: CGFloat, s: CGFloat
+  let green: Color
+}
+
 /// A little aquarium or forest: one creature per binge-free day, plants for urges ridden out.
+/// Each timeline step moves things a little, and WidgetKit animates between steps.
 struct SceneView: View {
   let entry: CWEntry
   let maxCreatures: Int
 
   var body: some View {
-    Canvas { ctx, size in
-      let w = size.width, h = size.height
-      if entry.forest {
-        drawForest(ctx, w, h)
-      } else {
-        drawSea(ctx, w, h)
+    GeometryReader { geo in
+      ZStack(alignment: .topLeading) {
+        if entry.forest {
+          Canvas { ctx, size in drawForestBackground(ctx, size.width, size.height) }
+          forestLayer(geo.size.width, geo.size.height)
+        } else {
+          Canvas { ctx, size in drawSeaBackground(ctx, size.width, size.height) }
+          seaLayer(geo.size.width, geo.size.height)
+        }
       }
+      .animation(.easeInOut(duration: 2), value: entry.tick)
+      .animation(.easeInOut(duration: 1.5), value: entry.fed)
     }
   }
 
-  private func drawSea(_ ctx: GraphicsContext, _ w: CGFloat, _ h: CGFloat) {
+  // MARK: Sea
+
+  private func drawSeaBackground(_ ctx: GraphicsContext, _ w: CGFloat, _ h: CGFloat) {
     ctx.fill(Path(CGRect(x: 0, y: 0, width: w, height: h)),
              with: .linearGradient(Gradient(colors: [Color(red: 0.25, green: 0.69, blue: 0.74), Color(red: 0.04, green: 0.27, blue: 0.32)]),
                                    startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+    for i in 0..<3 {
+      var ray = Path()
+      let x0 = w * CGFloat(0.15 + Double(i) * 0.3)
+      ray.move(to: CGPoint(x: x0, y: 0))
+      ray.addLine(to: CGPoint(x: x0 + w * 0.12, y: 0))
+      ray.addLine(to: CGPoint(x: x0 + w * 0.02, y: h))
+      ray.addLine(to: CGPoint(x: x0 - w * 0.08, y: h))
+      ray.closeSubpath()
+      ctx.fill(ray, with: .color(.white.opacity(0.05)))
+    }
     var sand = Path()
     sand.move(to: CGPoint(x: 0, y: h))
     sand.addLine(to: CGPoint(x: 0, y: h - 12))
     sand.addQuadCurve(to: CGPoint(x: w, y: h - 10), control: CGPoint(x: w * 0.5, y: h - 20))
     sand.addLine(to: CGPoint(x: w, y: h))
     ctx.fill(sand, with: .color(Color(red: 0.89, green: 0.79, blue: 0.56)))
+  }
 
-    let plants = min(entry.wins, 8)
-    for i in 0..<plants {
-      let x = w * CGFloat(0.08 + rnd(i + 50, 1) * 0.84), ph = h * CGFloat(0.22 + rnd(i + 50, 2) * 0.2)
-      var p = Path()
-      p.move(to: CGPoint(x: x, y: h - 12))
-      p.addQuadCurve(to: CGPoint(x: x + 4, y: h - 12 - ph), control: CGPoint(x: x - 8, y: h - 12 - ph * 0.5))
-      ctx.stroke(p, with: .color(Color(red: 0.26, green: 0.70, blue: 0.48)), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-    }
-
+  private func fishes(_ w: CGFloat, _ h: CGFloat) -> [Fish] {
     let count = min(entry.total, maxCreatures)
-    for i in 0..<count {
+    let t = Double(entry.tick)
+    return (0..<count).map { i in
       let n = entry.total - count + i + 1
-      let big = n % 7 == 0
-      let s = CGFloat(big ? 8.5 : 4.5 + rnd(n, 1) * 2.5)
-      let x = s * 1.6 + CGFloat(rnd(n, 2)) * (w - s * 3.2)
-      let y = h * 0.12 + CGFloat(rnd(n, 3)) * h * 0.62
-      let flip: CGFloat = rnd(n, 4) > 0.5 ? 1 : -1
+      let s = CGFloat(n % 7 == 0 ? 8.5 : 4.5 + rnd(n, 1) * 2.5)
+      let phase = rnd(n, 5) * 6.283, speed = 0.7 + rnd(n, 6) * 0.6
       let color = fishColors[Int(rnd(n, 7) * Double(fishColors.count)) % fishColors.count]
-      var tail = Path()
-      tail.move(to: CGPoint(x: x - flip * s * 0.7, y: y))
-      tail.addLine(to: CGPoint(x: x - flip * s * 1.5, y: y - s * 0.55))
-      tail.addLine(to: CGPoint(x: x - flip * s * 1.5, y: y + s * 0.55))
-      tail.closeSubpath()
-      ctx.fill(tail, with: .color(color))
-      ctx.fill(Path(ellipseIn: CGRect(x: x - s, y: y - s * 0.6, width: s * 2, height: s * 1.2)), with: .color(color))
-      ctx.fill(Path(ellipseIn: CGRect(x: x + flip * s * 0.5 - s * 0.15, y: y - s * 0.25, width: s * 0.3, height: s * 0.3)), with: .color(.white))
+      if entry.fed {
+        // Everyone gathers under the food.
+        let x = w * CGFloat(0.5 + (rnd(n, 8) - 0.5) * 0.45)
+        let y = h * CGFloat(0.2 + rnd(n, 9) * 0.25)
+        return Fish(id: n, x: x, y: y, s: s, facing: x < w / 2 ? 1 : -1, color: color)
+      }
+      let baseX = s * 1.6 + CGFloat(rnd(n, 2)) * (w - s * 3.2)
+      let x = min(max(baseX + CGFloat(sin(t * speed + phase)) * w * 0.18, s * 1.6), w - s * 1.6)
+      let y = h * 0.12 + CGFloat(rnd(n, 3)) * h * 0.62 + CGFloat(sin(t * 0.6 + phase)) * h * 0.05
+      let facing: CGFloat = cos(t * speed + phase) >= 0 ? 1 : -1
+      return Fish(id: n, x: x, y: y, s: s, facing: facing, color: color)
     }
   }
 
-  private func drawForest(_ ctx: GraphicsContext, _ w: CGFloat, _ h: CGFloat) {
+  @ViewBuilder
+  private func seaLayer(_ w: CGFloat, _ h: CGFloat) -> some View {
+    let plants = 3 + min(entry.wins, 8)
+    ForEach(0..<plants, id: \.self) { i in
+      let x = w * CGFloat(i < 3 ? 0.1 + Double(i) * 0.38 : 0.05 + rnd(i + 50, 1) * 0.9)
+      let ph = h * CGFloat(0.18 + rnd(i + 50, 2) * 0.22)
+      Capsule()
+        .fill(i < 3 ? weed.opacity(0.75) : weed)
+        .frame(width: 3.5, height: ph)
+        .rotationEffect(.degrees((entry.tick + i) % 2 == 0 ? 8 : -8), anchor: .bottom)
+        .position(x: x, y: h - 13 - ph / 2)
+    }
+    ForEach(0..<3, id: \.self) { i in
+      let x = w * CGFloat(0.2 + rnd(entry.tick * 3 + i, 4) * 0.6)
+      let rising = (entry.tick + i) % 3
+      Circle()
+        .stroke(.white.opacity(0.55), lineWidth: 1)
+        .frame(width: CGFloat(3 + i), height: CGFloat(3 + i))
+        .position(x: x, y: h * CGFloat(0.85 - Double(rising) * 0.3))
+        .opacity(rising == 2 ? 0.3 : 0.8)
+    }
+    if entry.fed {
+      ForEach(0..<7, id: \.self) { i in
+        Circle()
+          .fill(Color(red: 0.95, green: 0.72, blue: 0.45))
+          .frame(width: 3, height: 3)
+          .position(x: w * CGFloat(0.35 + rnd(i, 11) * 0.3), y: h * CGFloat(0.06 + rnd(i, 12) * 0.12))
+          .transition(.move(edge: .top).combined(with: .opacity))
+      }
+    }
+    ForEach(fishes(w, h)) { f in
+      ZStack {
+        FishShape().fill(f.color)
+        Circle().fill(.white).frame(width: f.s * 0.35, height: f.s * 0.35).offset(x: f.s * 0.6, y: -f.s * 0.12)
+      }
+      .frame(width: f.s * 3, height: f.s * 1.2)
+      .scaleEffect(x: f.facing, y: 1)
+      .position(x: f.x, y: f.y)
+    }
+  }
+
+  // MARK: Forest
+
+  private func drawForestBackground(_ ctx: GraphicsContext, _ w: CGFloat, _ h: CGFloat) {
+    let top = entry.fed ? Color(red: 0.55, green: 0.64, blue: 0.70) : Color(red: 0.56, green: 0.83, blue: 0.91)
     ctx.fill(Path(CGRect(x: 0, y: 0, width: w, height: h)),
-             with: .linearGradient(Gradient(colors: [Color(red: 0.56, green: 0.83, blue: 0.91), Color(red: 0.87, green: 0.95, blue: 0.92)]),
+             with: .linearGradient(Gradient(colors: [top, Color(red: 0.87, green: 0.95, blue: 0.92)]),
                                    startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
     var hill = Path()
     hill.move(to: CGPoint(x: 0, y: h))
@@ -166,26 +274,70 @@ struct SceneView: View {
     hill.addQuadCurve(to: CGPoint(x: w, y: h * 0.5), control: CGPoint(x: w * 0.5, y: h * 0.38))
     hill.addLine(to: CGPoint(x: w, y: h))
     ctx.fill(hill, with: .color(Color(red: 0.43, green: 0.71, blue: 0.44)))
+  }
 
+  private func trees(_ w: CGFloat, _ h: CGFloat) -> [Tree] {
     let count = min(entry.total, maxCreatures)
-    var trees: [(x: CGFloat, y: CGFloat, n: Int)] = []
-    for i in 0..<count {
+    return (0..<count).map { i -> Tree in
       let n = entry.total - count + i + 1
-      trees.append((x: CGFloat(rnd(n, 2)) * w, y: h * 0.55 + CGFloat(rnd(n, 3)) * h * 0.4, n: n))
+      let y = h * 0.55 + CGFloat(rnd(n, 3)) * h * 0.4
+      let sc: CGFloat = 0.55 + (y - h * 0.55) / (h * 0.4) * 0.6
+      let s: CGFloat = (n % 7 == 0 ? 1.4 : 1.0) * sc * 9
+      let green = n % 7 == 0 ? Color(red: 0.18, green: 0.42, blue: 0.31) : Color(red: 0.25 + rnd(n, 7) * 0.15, green: 0.56, blue: 0.31)
+      return Tree(id: n, x: CGFloat(rnd(n, 2)) * w, y: y, s: s, green: green)
+    }.sorted { $0.y < $1.y }
+  }
+
+  @ViewBuilder
+  private func forestLayer(_ w: CGFloat, _ h: CGFloat) -> some View {
+    ForEach(0..<2, id: \.self) { i in
+      let drift = CGFloat((entry.tick + i * 5) % 8) / 8
+      Capsule()
+        .fill(.white.opacity(entry.fed ? 0.6 : 0.85))
+        .frame(width: w * 0.28, height: h * 0.08)
+        .position(x: -w * 0.1 + drift * w * 1.2, y: h * CGFloat(0.12 + Double(i) * 0.12))
     }
-    for t in trees.sorted(by: { $0.y < $1.y }) {
-      let sc: CGFloat = 0.55 + (t.y - h * 0.55) / (h * 0.4) * 0.6
-      let s: CGFloat = (t.n % 7 == 0 ? 1.4 : 1.0) * sc * 9
-      ctx.fill(Path(CGRect(x: t.x - s * 0.18, y: t.y - s * 1.6, width: s * 0.36, height: s * 1.6)),
-               with: .color(Color(red: 0.48, green: 0.32, blue: 0.20)))
-      let green = t.n % 7 == 0 ? Color(red: 0.18, green: 0.42, blue: 0.31) : Color(red: 0.25 + rnd(t.n, 7) * 0.15, green: 0.56, blue: 0.31)
-      ctx.fill(Path(ellipseIn: CGRect(x: t.x - s, y: t.y - s * 3.2, width: s * 2, height: s * 2)), with: .color(green))
+    if entry.fed {
+      ForEach(0..<14, id: \.self) { i in
+        Capsule()
+          .fill(Color(red: 0.35, green: 0.55, blue: 0.85).opacity(0.7))
+          .frame(width: 1.5, height: 6)
+          .position(x: w * CGFloat(0.05 + rnd(i, 13) * 0.9), y: h * CGFloat(0.25 + rnd(i, 14) * 0.35))
+          .transition(.move(edge: .top).combined(with: .opacity))
+      }
+    }
+    ForEach(trees(w, h)) { t in
+      VStack(spacing: -t.s * 0.3) {
+        Circle().fill(t.green).frame(width: t.s * 2, height: t.s * 2)
+        Rectangle().fill(Color(red: 0.48, green: 0.32, blue: 0.20)).frame(width: t.s * 0.36, height: t.s * 1.6)
+      }
+      .rotationEffect(.degrees((entry.tick + t.id) % 2 == 0 ? 3 : -3), anchor: .bottom)
+      .scaleEffect(entry.fed ? 1.08 : 1, anchor: .bottom)
+      .position(x: t.x, y: t.y - t.s * 1.7)
     }
     let flowers = min(entry.wins, 8)
-    for i in 0..<flowers {
-      let x = w * CGFloat(0.06 + rnd(i + 50, 1) * 0.88), y = h - 6 - CGFloat(rnd(i + 50, 2)) * 6
-      ctx.fill(Path(ellipseIn: CGRect(x: x - 3, y: y - 3, width: 6, height: 6)), with: .color(Color(red: 1.0, green: 0.56, blue: 0.67)))
+    ForEach(0..<flowers, id: \.self) { i in
+      Circle()
+        .fill(Color(red: 1.0, green: 0.56, blue: 0.67))
+        .frame(width: 6, height: 6)
+        .scaleEffect((entry.tick + i) % 2 == 0 ? 1.15 : 0.85)
+        .position(x: w * CGFloat(0.06 + rnd(i + 50, 1) * 0.88), y: h - 6 - CGFloat(rnd(i + 50, 2)) * 6)
     }
+  }
+}
+
+/// Round "feed" (sea) or "rain" (forest) button.
+private struct FeedButton: View {
+  let forest: Bool
+  var body: some View {
+    Button(intent: FeedIntent()) {
+      Image(systemName: forest ? "cloud.rain.fill" : "fish.fill")
+        .font(.system(size: 13, weight: .bold))
+        .foregroundStyle(.white)
+        .frame(width: 30, height: 30)
+        .background(Circle().fill(.black.opacity(0.28)))
+    }
+    .buttonStyle(.plain)
   }
 }
 
@@ -221,15 +373,19 @@ struct CalmWatersWidgetView: View {
       HStack(spacing: 12) {
         VStack(alignment: .leading, spacing: 4) {
           Text("\(entry.streak)").font(.system(size: 46, weight: .bold, design: .rounded)).foregroundStyle(.white)
+            .contentTransition(.numericText(value: Double(entry.streak)))
           Text(dayLabel).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
           Text(entry.hasData ? creatures : "Open the app to start").font(.system(size: 12)).foregroundStyle(.white.opacity(0.8))
           Spacer(minLength: 0)
-          Link(destination: URL(string: "calmwaters://urge")!) {
-            Text("I have an urge")
-              .font(.system(size: 13, weight: .bold))
-              .foregroundStyle(Color(red: 0.14, green: 0.06, blue: 0.04))
-              .padding(.horizontal, 12).padding(.vertical, 7)
-              .background(Capsule().fill(Color(red: 0.94, green: 0.50, blue: 0.37)))
+          HStack(spacing: 8) {
+            Link(destination: URL(string: "calmwaters://urge")!) {
+              Text("I have an urge")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Color(red: 0.14, green: 0.06, blue: 0.04))
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background(Capsule().fill(Color(red: 0.94, green: 0.50, blue: 0.37)))
+            }
+            FeedButton(forest: entry.forest)
           }
         }
         SceneView(entry: entry, maxCreatures: 30)
@@ -243,10 +399,23 @@ struct CalmWatersWidgetView: View {
         LinearGradient(colors: [.black.opacity(0.35), .clear], startPoint: .top, endPoint: .center)
         VStack(alignment: .leading, spacing: 0) {
           Text("\(entry.streak)").font(.system(size: 40, weight: .bold, design: .rounded))
+            .contentTransition(.numericText(value: Double(entry.streak)))
           Text(dayLabel).font(.system(size: 12, weight: .semibold))
+          Spacer(minLength: 0)
+          HStack(alignment: .bottom) {
+            if entry.hasData && entry.total == 0 {
+              Text(entry.forest ? "First tree\ngrows tomorrow" : "First fish\narrives tomorrow")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.9))
+            }
+            Spacer(minLength: 0)
+            FeedButton(forest: entry.forest)
+          }
+          .padding(.bottom, 10)
         }
         .foregroundStyle(.white)
         .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       }
       .widgetURL(URL(string: "calmwaters://home"))
     }
