@@ -179,7 +179,6 @@ main{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0
 .stat span{display:block;line-height:1.3}
 .homeacts .urge{width:100%;font-size:20px;min-height:60px}
 .soft{background:var(--soft);color:var(--ink)}
-details.panel>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}details.panel>summary::-webkit-details-marker{display:none}details.panel>summary h3{margin:0}details.panel>summary::after{content:"+";font:600 22px/1 Outfit,sans-serif;opacity:.6}details.panel[open]>summary::after{content:"–"}details.panel[open]>summary{margin-bottom:8px}
 .daily{margin:18px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 .daily p{margin:4px 0 0;font:500 18px/1.4 Outfit,sans-serif}
 .ribbon{margin-bottom:0}
@@ -224,7 +223,8 @@ img{max-width:100%}
 
 <section class="view" id="v-patterns" hidden>
   <h2>Your patterns</h2>
-    <div class="stats" id="stats"></div>
+  <p class="mute">Every day counts, not only the unbroken ones. Look for what shows up before urges, then plan for it.</p>
+  <div class="stats" id="stats"></div>
   <div class="ribbon" aria-label="Last 10 weeks">
     <div class="rhead"><b>Last 10 weeks</b><span id="last30"></span></div>
     <div class="cal" id="cal"></div>
@@ -232,7 +232,8 @@ img{max-width:100%}
   </div>
   <div class="panel">
     <h3>What came before urges</h3>
-        <div class="bars" id="bars"></div>
+    <p class="mute small">From your check-ins, urges and logged binges in the last 30 days.</p>
+    <div class="bars" id="bars"></div>
   </div>
 </section>
 
@@ -240,7 +241,8 @@ img{max-width:100%}
   <h2>Journal</h2>
   <div class="panel">
     <h3>Check in</h3>
-        <label class="f">Mood right now</label>
+    <p class="mute small">A minute of noticing. How are you, what is around you, what is your body asking for?</p>
+    <label class="f">Mood right now</label>
     <div class="chips" id="moods"></div>
     <label class="f">What's going on</label>
     <div class="chips" id="jtags"></div>
@@ -256,20 +258,21 @@ img{max-width:100%}
 
 <section class="view" id="v-support" hidden>
   <h2>Steady ground</h2>
-    <details class="panel">
-    <summary><h3>Eat regularly</h3></summary>
+  <p class="mute">The things that protect against binges most are calm and unglamorous.</p>
+  <div class="panel">
+    <h3>Eat regularly</h3>
     <p>Three meals and two or three snacks, about every 3 to 4 hours. Long gaps and strict dieting are among the strongest triggers for a binge, so a planned snack is protection, not a lapse.</p>
     <div class="meals" aria-label="Example eating day"><span class="m">8:00</span><span>11:00</span><span class="m">13:00</span><span>16:00</span><span class="m">19:00</span><span>21:00</span></div>
     <p class="small mute">An example day: meals shaded, snacks between them.</p>
-  </details>
-  <details class="panel">
-    <summary><h3>A binge is information</h3></summary>
+  </div>
+  <div class="panel">
+    <h3>A binge is information</h3>
     <p>If it happens, it is a signal about what you needed, not proof of failure. Go back to your next regular meal instead of making up for it, since skipping meals sets up the next binge. Log it gently and look at what came before.</p>
     <p>Speak to yourself the way you would speak to a friend who is trying hard.</p>
-  </details>
+  </div>
   <div class="panel">
     <h3>You don't have to do this alone</h3>
-    <p class="small mute">This app complements, not replaces, care from a doctor, therapist or dietitian.</p>
+    <p>This app supports, but doesn't replace, care from a doctor, therapist or dietitian. CBT for binge eating, including guided self-help, has strong evidence.</p>
     <ul class="res">
       <li><a href="https://findahelpline.com" target="_blank" rel="noopener">Find A Helpline</a> <span class="mute small">free support lines in your country</span></li>
       <li><a href="https://www.nationaleatingdisorders.org" target="_blank" rel="noopener">NEDA</a> <span class="mute small">US eating disorder support</span></li>
@@ -285,7 +288,7 @@ img{max-width:100%}
   </div>
   <div class="panel">
     <h3>Your data</h3>
-    <p class="small" id="privacy">Stored only on this device. Save a backup before changing phones.</p>
+    <p class="small" id="privacy">Everything stays on this device. Nothing is sent anywhere. Save a backup now and then, especially before changing phones.</p>
     <div class="row"><button class="btn prim" id="exportBtn">Save a backup</button><label class="btn soft" for="importFile">Restore a backup</label><input type="file" id="importFile" accept="application/json,.json" hidden></div>
     <p class="small" id="importMsg" hidden></p>
     <div class="row"><button class="linkbtn" id="eraseBtn">Erase all my data</button>
@@ -314,7 +317,8 @@ img{max-width:100%}
       </div>
       <div class="card">
         <h3>HALT: what might you really need?</h3>
-                <div class="halt" id="halt"></div>
+        <p class="note">Tap any that fit.</p>
+        <div class="halt" id="halt"></div>
         <div class="advice" id="advice"></div>
       </div>
       <button class="btn" data-go="surf">Ride the wave</button>
@@ -332,21 +336,22 @@ img{max-width:100%}
           <div class="breath"><div class="circle" id="circle"></div><b id="breathTxt">Breathe in 4 · out 6</b></div>
         </div>
       </div>
-      <div class="card"><p class="prompt" id="prompt"></p><p class="note">Urges peak and fall within 20 to 30 minutes.</p></div>
+      <div class="card"><p class="prompt" id="prompt"></p><p class="note">Urges rise, peak and fall, usually within 20 to 30 minutes, whether or not you act on them. Watch it like a wave.</p></div>
       <button class="btn" data-go="done">I'm ready to check in</button>
     </div>
 
     <div data-p="ground" hidden>
       <div class="card g54">
         <h3>5-4-3-2-1</h3>
-                <ul id="g54"></ul>
+        <p class="note">Name each one out loud or in your head, then tap a dot.</p>
+        <ul id="g54"></ul>
       </div>
     </div>
 
     <div data-p="distract" hidden>
       <div class="card">
         <h3>Delay and do something else</h3>
-        <p class="note">15 minutes, away from the kitchen.</p>
+        <p class="note">Pick one and do it for 15 minutes, away from the kitchen. You can decide about food after.</p>
         <ul class="dlist" id="dlist"></ul>
         <div class="row"><input type="text" id="dnew" placeholder="Add your own" aria-label="Add your own activity" style="flex:1"><button class="btn" id="dadd">Add</button></div>
       </div>
@@ -355,7 +360,8 @@ img{max-width:100%}
     <div data-p="reframe" hidden>
       <div class="card">
         <h3>Answer the urge's voice</h3>
-                <div class="ref" id="ref"></div>
+        <p class="note">The thought on top, a kinder and truer answer below.</p>
+        <div class="ref" id="ref"></div>
       </div>
     </div>
 
@@ -380,7 +386,7 @@ img{max-width:100%}
   <div class="wrap">
     <div class="ovtop"><h2 id="slipTitle">Thank you for being honest</h2><button class="x" id="slipClose">Close</button></div>
     <div class="card">
-      <p>Your fish, trees and past days all stay. The next regular meal is a fresh start.</p>
+      <p>A binge doesn't erase the days before it. Your total binge-free days stay counted, every fish and tree you've grown stays, and your next regular meal is the fresh start.</p>
       <label class="f" for="slipDate">When</label>
       <input type="date" id="slipDate" style="max-width:220px">
       <label class="f">What came before it?</label>
@@ -396,7 +402,7 @@ img{max-width:100%}
 <div class="ov" id="startOv" hidden role="dialog" aria-modal="true" aria-labelledby="startTitle">
   <div class="wrap">
     <div class="ovtop"><h2 id="startTitle">When did this stretch begin?</h2><button class="x" id="startClose">Close</button></div>
-    <div class="card">
+    <div class="card"><p>Pick the first day of your current binge-free stretch. If you're starting now, today is perfect.</p>
       <input type="date" id="startDate" style="max-width:220px"></div>
     <button class="btn" id="startSave">Save</button>
   </div>
@@ -620,7 +626,7 @@ function worldSync(){
   const n=dates.length,u=wins.length;
   $('#tTitle').textContent=sea?'Your aquarium':'Your forest';
   $('#tCount').textContent=sea?`${plural(n,'fish').replace('fishs','fish')} · ${plural(u,'plant')}`:`${plural(n,'tree')} · ${plural(u,'flower')}`;
-  $('#tCap').textContent=sea?'Tap the water to feed · tap a fish to see its day':'Tap the sky for rain · tap a tree to see its day';
+  $('#tCap').textContent=sea?'A fish joins after every binge-free day, an angelfish every 7th day, a sea turtle every 30th. Plants grow for each urge you ride out. Tap the water to feed them, tap a fish to see its day.':'A tree is planted after every binge-free day, a pine every 7th day, a blossom tree every 30th. Flowers bloom for each urge you ride out. Tap a tree to see its day, tap the sky for rain.';
   $('#tEmpty').textContent=n?'':(sea?'Your first fish arrives after your first binge-free day.':'Your first tree is planted after your first binge-free day.');
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===(S.world||'sea')));
   if(sig!==WD.sig&&WD.w){WD.sig=sig;worldBuild()}
@@ -720,64 +726,8 @@ render();
 const VIEWS=['home','patterns','journal','support'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';VIEWS.forEach(k=>$('#v-'+k).hidden=k!==v);document.querySelectorAll('.tabbar a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)&&a.setAttribute('aria-current','page'));$('#seg').style.visibility=v==='home'?'visible':'hidden';window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();
-const DAILY=REF.map(r=>r[1]).concat(PROMPTS,[
-"Regular meals are the quiet foundation. Plan your next one.",
-"You don't need to earn food. You need it.",
-"Progress isn't a straight line. Every binge-free day still counts.",
-"Feelings are visitors. Let them come and go without feeding them.",
-"Be as kind to yourself today as you would be to a friend.",
-"Hunger is a signal to respond to, not a test to pass.",
-"A snack between meals is protection, not a slip.",
-"Ten slow breaths can change what happens next.",
-"Notice one thing that went well yesterday, however small.",
-"Tiredness can feel like hunger. Rest counts as care too.",
-"You are more than a number on a scale or a counter.",
-"When you feel the pull, pause first. You can always decide after.",
-"Eat sitting down, from a plate, with nothing to rush to.",
-"Boredom is a common trigger. What could fill ten minutes instead?",
-"Today only has to be one day.",
-"Drink a glass of water and check in with your body.",
-"Your worth doesn't depend on what you ate yesterday.",
-"Stress is real. Name it, and it gets a little smaller.",
-"There are no good or bad foods, just meals that keep you steady.",
-"Text someone you like. Connection is a strong buffer.",
-"A short walk outside can reset an evening.",
-"Urges are loudest right before they fade.",
-"You've survived every hard moment so far.",
-"Perfection isn't the goal. Steady is.",
-"Loneliness often hides behind cravings. What would connection look like today?",
-"Plan your evening: the hardest hours are easier with a plan.",
-"Slow down at one meal today and really taste it.",
-"Being gentle with yourself is not giving up. It's how change lasts.",
-"If today is hard, aim for the next meal, not the whole week.",
-"Write down one feeling before reaching for food.",
-"Rest is productive. Your body is doing a lot.",
-"Every urge you notice is a chance to learn what you need.",
-"You can feel a craving and still choose something else.",
-"Sleep, meals, movement, people: small things hold you up.",
-"What would make tonight a little easier? Do that early.",
-"Food is not a reward or a punishment. It's fuel and pleasure.",
-"Your fish and trees remember every good day.",
-"One kind sentence to yourself now: try it out loud.",
-"Hard emotions pass faster when you let yourself feel them.",
-"It's okay to ask for help. That's strength, not weakness.",
-"Check HALT today: hungry, angry, lonely, or tired?",
-"Celebrate the boring days. They're the ones that build the stretch.",
-"Put your phone down for one meal today.",
-"Breathe in for 4, out for 6. Twice. Notice the difference.",
-"A binge-free day starts with breakfast, not with willpower.",
-"You are learning a skill. Skills take practice.",
-"What are you looking forward to this week?",
-"Treat today's choices as experiments, not exams.",
-"Comfort can come from a bath, a song, a blanket, a call.",
-"You showed up again today. That matters."]);
-const dayNum=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
-function dailyPick(){const n=dayNum(),L=DAILY.length,cyc=Math.floor(n/L),idx=[...Array(L).keys()];let s=(cyc*7919+13)%233280;
-  for(let i=L-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
-  return DAILY[idx[n%L]]}
-let lastDay=today();$('#daily').textContent=dailyPick();
-function dayTick(){if(today()===lastDay)return;lastDay=today();$('#daily').textContent=dailyPick();render()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayTick()});addEventListener('focus',dayTick);setInterval(dayTick,60000);
+const DAILY=REF.map(r=>r[1]).concat(PROMPTS);
+$('#daily').textContent=DAILY[Math.floor(Date.now()/864e5)%DAILY.length];
 window.cwStartUrge=startUrge;
 if(new URLSearchParams(location.search).get('urge')||window.__CW_OPEN_URGE)startUrge();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
