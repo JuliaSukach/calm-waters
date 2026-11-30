@@ -435,7 +435,9 @@ let LOG=[];
 let store={mode:'local'};
 try{const raw=localStorage.getItem('cw-state');if(raw)S=Object.assign(S,JSON.parse(raw));const lg=localStorage.getItem('cw-log');if(lg)LOG=JSON.parse(lg)}catch(e){}
 
-const cache=()=>{try{localStorage.setItem('cw-state',JSON.stringify(S));localStorage.setItem('cw-log',JSON.stringify(LOG))}catch(e){}};
+const NATIVE=!!(window.__CW_NATIVE||window.ReactNativeWebView);
+const toNative=m=>{try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(m))}catch(e){}};
+const cache=()=>{try{localStorage.setItem('cw-state',JSON.stringify(S));localStorage.setItem('cw-log',JSON.stringify(LOG))}catch(e){}toNative({type:'save',state:S,log:LOG})};
 const saved=t=>{$('#saveState').textContent=t};
 let toastT;
 const toast=m=>{let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)};
@@ -726,18 +728,19 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);route();
 const DAILY=REF.map(r=>r[1]).concat(PROMPTS);
 $('#daily').textContent=DAILY[Math.floor(Date.now()/864e5)%DAILY.length];
-if(new URLSearchParams(location.search).get('urge'))startUrge();
+window.cwStartUrge=startUrge;
+if(new URLSearchParams(location.search).get('urge')||window.__CW_OPEN_URGE)startUrge();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 // backup
-$('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'calm-waters',v:1,saved:new Date().toISOString(),state:S,log:LOG},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='calm-waters-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup saved to your downloads.')};
+$('#exportBtn').onclick=()=>{if(NATIVE){toNative({type:'export',filename:'calm-waters-backup-'+today()+'.json',json:JSON.stringify({app:'calm-waters',v:1,saved:new Date().toISOString(),state:S,log:LOG})});return}const blob=new Blob([JSON.stringify({app:'calm-waters',v:1,saved:new Date().toISOString(),state:S,log:LOG},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='calm-waters-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup saved to your downloads.')};
 $('#importFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('#importMsg');m.hidden=false;
   try{const d=JSON.parse(await f.text());if(d.app!=='calm-waters'||!d.state||!Array.isArray(d.log))throw 0;S=Object.assign({start:today(),since:today(),best:0,slips:[],distract:DISTRACT.slice()},d.state);LOG=d.log;cache();render();m.textContent='Backup restored from '+fmt(String(d.saved||today()).slice(0,10))+'.'}
   catch(err){m.textContent='That file doesn\'t look like a Calm Waters backup, so nothing was changed.'}};
 // install
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
 $('#installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#installBtn').hidden=true};
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#installPanel').hidden=true;
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if(NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#installPanel').hidden=true;
+if(!NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }
 </script>
 </body>

@@ -1,0 +1,31 @@
+{
+  "name": "calm-waters-mobile",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@bacons/apple-targets": "^5.0.0",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "~58.1.0",
+    "expo-dev-client": "~58.0.22",
+    "expo-linking": "~58.0.17",
+    "expo-status-bar": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-webview": "14.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "sync-web": "node scripts/sync-web.mjs",
+    "prestart": "node scripts/sync-web.mjs",
+    "start": "expo start",
+    "preios": "node scripts/sync-web.mjs",
+    "ios": "expo run:ios",
+    "prebuild": "node scripts/sync-web.mjs && expo prebuild -p ios --clean",
+    "typecheck": "tsc --noEmit"
+  },
+  "private": true
+}
