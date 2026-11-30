@@ -23,7 +23,8 @@
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "appleTeamId": "M6D9C76P28"
     },
     "android": {
       "package": "com.juliasukach.calmwaters",
