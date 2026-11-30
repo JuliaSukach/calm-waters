@@ -17,7 +17,9 @@
       "bundleIdentifier": "com.juliasukach.calmwaters",
       "supportsTablet": false,
       "entitlements": {
-        "com.apple.security.application-groups": ["group.com.juliasukach.calmwaters"]
+        "com.apple.security.application-groups": [
+          "group.com.juliasukach.calmwaters"
+        ]
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -32,6 +34,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
-    "plugins": ["expo-dev-client", "@bacons/apple-targets"]
+    "plugins": [
+      "expo-dev-client",
+      "@bacons/apple-targets",
+      "./plugins/withSwift5Pods"
+    ]
   }
 }
