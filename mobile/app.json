@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "Calm Waters",
+    "slug": "calm-waters",
+    "scheme": "calmwaters",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#12505c",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#12505c"
+    },
+    "ios": {
+      "bundleIdentifier": "com.juliasukach.calmwaters",
+      "supportsTablet": false,
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.juliasukach.calmwaters"
+        ]
+      },
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "appleTeamId": "M6D9C76P28"
+    },
+    "android": {
+      "package": "com.juliasukach.calmwaters",
+      "adaptiveIcon": {
+        "backgroundColor": "#12505c",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "plugins": [
+      "expo-dev-client",
+      "@bacons/apple-targets",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Calm Waters reads when you've eaten (for example from FatSecret) to remind you to eat regularly and spot times when a binge is more likely. It never shows calories and never writes to Health.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "17.0"
+          }
+        }
+      ]
+    ]
+  }
+}

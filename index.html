@@ -108,6 +108,11 @@ input[type=range]{width:100%;accent-color:var(--coral);height:32px}
 .meals span.m{background:var(--sea);color:var(--seaInk);border-color:var(--sea);font-weight:700}
 .res{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
 .foot{font-size:14px;color:var(--mute)}
+details.panel>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 19px/1.2 Outfit,sans-serif;min-height:28px}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:'+';font:600 22px/1 Outfit,sans-serif;color:var(--mute)}
+details.panel[open]>summary::after{content:'\2212'}
+details.panel[open]>summary{margin-bottom:10px}
 .linkbtn{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:4px 0}
 /* overlays */
 .ov{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--deep);color:var(--seaInk);padding:calc(env(safe-area-inset-top,0px) + 18px) max(5vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(5vw,16px,env(safe-area-inset-left,0px))}
@@ -188,6 +193,28 @@ main{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0
 :root[data-theme=dark] .tabbar a[aria-current=page]{color:var(--foam)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabbar a[aria-current=page]{color:var(--foam)}}
 .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 88px)}
+.homeacts .talk{grid-column:1/-1;min-height:52px}
+.risk{margin:14px 16px 0;display:flex;gap:8px;align-items:center;background:color-mix(in srgb,var(--sun) 22%,var(--card));border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 14px}
+.risk span{flex:1;font-weight:600;font-size:15px;line-height:1.3}
+.risk .btn{min-height:38px;padding:8px 12px;font-size:14px;flex:none}
+.risk .xs{background:none;border:0;color:var(--mute);font-size:20px;line-height:1;cursor:pointer;padding:6px;flex:none}
+#chatOv{display:flex;flex-direction:column;padding-bottom:0}
+#chatOv[hidden]{display:none!important}
+#chatOv .wrap{flex:1;display:flex;flex-direction:column;width:100%;min-height:0}
+.chatlog{flex:1;display:flex;flex-direction:column;gap:10px;padding:4px 0 16px}
+.chathint{font-size:13px;opacity:.75;margin:0 0 8px}
+.chathint a{color:inherit}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--foam);color:#0c3a44;border-bottom-right-radius:5px}
+.msg.cw{align-self:flex-start;background:color-mix(in srgb,#fff 10%,transparent);border-bottom-left-radius:5px}
+.msg.crisis{background:#fff1cf;color:#3a2700;border:2px solid var(--sun)}
+.msg.crisis a{color:#3a2700;font-weight:700}
+.msg.typing{opacity:.7;letter-spacing:2px}
+.msgacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.msgacts button{font:700 13px/1 "Nunito Sans",sans-serif;padding:8px 12px;border-radius:999px;border:1.5px solid var(--foam);background:transparent;color:var(--seaInk);cursor:pointer;min-height:34px}
+.chatbar{position:sticky;bottom:0;display:flex;gap:8px;align-items:flex-end;background:var(--deep);padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 12px)}
+.chatbar textarea{flex:1;min-height:46px;max-height:140px;border-radius:22px;padding:11px 16px;resize:none}
+.chatbar .btn{min-height:46px;padding:12px 18px}
 @media(min-width:700px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(640px,100%);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0}}
 
 @media(max-width:860px){.hgrid,.cols,.surfgrid{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
@@ -210,20 +237,20 @@ img{max-width:100%}
     </div>
     <div class="tank" id="tank" role="img" aria-label="Your growing world"><div class="tempty" id="tEmpty"></div><div class="tip" id="tip" hidden></div></div>
   </div>
+  <div class="risk" id="risk" hidden role="status"><span id="riskTxt"></span><button class="btn prim" id="riskTalk">Talk it through</button><button class="xs" id="riskX" aria-label="Hide for today">×</button></div>
   <div class="homeacts">
     <button class="btn urge" id="urgeBtn">I have an urge</button>
     <button class="btn soft" id="slipBtn">Log a binge</button>
+    <button class="btn soft talk" id="talkBtn">Talk it through</button>
   </div>
   <div class="worldinfo">
     <div class="tmeta"><b id="tTitle">Your aquarium</b><span id="tCount"></span></div>
-    <p class="tcap" id="tCap"></p>
   </div>
   <div class="daily"><span class="mute small">Today's reminder</span><p id="daily"></p></div>
 </section>
 
 <section class="view" id="v-patterns" hidden>
   <h2>Your patterns</h2>
-  <p class="mute">Every day counts, not only the unbroken ones. Look for what shows up before urges, then plan for it.</p>
   <div class="stats" id="stats"></div>
   <div class="ribbon" aria-label="Last 10 weeks">
     <div class="rhead"><b>Last 10 weeks</b><span id="last30"></span></div>
@@ -232,7 +259,6 @@ img{max-width:100%}
   </div>
   <div class="panel">
     <h3>What came before urges</h3>
-    <p class="mute small">From your check-ins, urges and logged binges in the last 30 days.</p>
     <div class="bars" id="bars"></div>
   </div>
 </section>
@@ -241,13 +267,12 @@ img{max-width:100%}
   <h2>Journal</h2>
   <div class="panel">
     <h3>Check in</h3>
-    <p class="mute small">A minute of noticing. How are you, what is around you, what is your body asking for?</p>
     <label class="f">Mood right now</label>
     <div class="chips" id="moods"></div>
     <label class="f">What's going on</label>
     <div class="chips" id="jtags"></div>
     <label class="f" for="jnote">A few words</label>
-    <textarea id="jnote" placeholder="What happened today, what you felt, what helped…"></textarea>
+    <textarea id="jnote" placeholder="A few words…"></textarea>
     <div class="row"><button class="btn prim" id="jsave">Save check-in</button><span class="small mute" id="saveState"></span></div>
   </div>
   <div class="panel">
@@ -258,20 +283,24 @@ img{max-width:100%}
 
 <section class="view" id="v-support" hidden>
   <h2>Steady ground</h2>
-  <p class="mute">The things that protect against binges most are calm and unglamorous.</p>
-  <div class="panel">
-    <h3>Eat regularly</h3>
+  <details class="panel">
+    <summary>How your world grows</summary>
+    <p class="small">Aquarium: a fish for every binge-free day, an angelfish every 7th, a sea turtle every 30th, and a plant for each urge you ride out. Tap the water to feed them, tap a fish to see its day.</p>
+    <p class="small">Forest: a tree for every binge-free day, a pine every 7th, a blossom tree every 30th, and a flower for each urge you ride out. Tap a tree to see its day, tap the sky for rain.</p>
+  </details>
+  <details class="panel">
+    <summary>Eat regularly</summary>
     <p>Three meals and two or three snacks, about every 3 to 4 hours. Long gaps and strict dieting are among the strongest triggers for a binge, so a planned snack is protection, not a lapse.</p>
     <div class="meals" aria-label="Example eating day"><span class="m">8:00</span><span>11:00</span><span class="m">13:00</span><span>16:00</span><span class="m">19:00</span><span>21:00</span></div>
     <p class="small mute">An example day: meals shaded, snacks between them.</p>
-  </div>
-  <div class="panel">
-    <h3>A binge is information</h3>
+  </details>
+  <details class="panel">
+    <summary>A binge is information</summary>
     <p>If it happens, it is a signal about what you needed, not proof of failure. Go back to your next regular meal instead of making up for it, since skipping meals sets up the next binge. Log it gently and look at what came before.</p>
     <p>Speak to yourself the way you would speak to a friend who is trying hard.</p>
-  </div>
-  <div class="panel">
-    <h3>You don't have to do this alone</h3>
+  </details>
+  <details class="panel">
+    <summary>Get support</summary>
     <p>This app supports, but doesn't replace, care from a doctor, therapist or dietitian. CBT for binge eating, including guided self-help, has strong evidence.</p>
     <ul class="res">
       <li><a href="https://findahelpline.com" target="_blank" rel="noopener">Find A Helpline</a> <span class="mute small">free support lines in your country</span></li>
@@ -279,21 +308,26 @@ img{max-width:100%}
       <li><a href="https://www.beateatingdisorders.org.uk" target="_blank" rel="noopener">Beat</a> <span class="mute small">UK eating disorder charity</span></li>
     </ul>
     <p class="small" style="margin-top:10px">If you are thinking about harming yourself, call your local emergency number now.</p>
-  </div>
+  </details>
   <div class="panel" id="installPanel">
     <h3>Put it on your home screen</h3>
     <p class="small"><b>iPhone:</b> open this page in Safari, tap Share, then <b>Add to Home Screen</b>.</p>
     <p class="small"><b>Android:</b> in Chrome, tap the menu, then <b>Install app</b>. Press and hold the icon for a quick “I have an urge” shortcut.</p>
     <button class="btn prim" id="installBtn" hidden>Install Calm Waters</button>
   </div>
-  <div class="panel">
-    <h3>Your data</h3>
-    <p class="small" id="privacy">Everything stays on this device. Nothing is sent anywhere. Save a backup now and then, especially before changing phones.</p>
+  <details class="panel" id="healthPanel" hidden>
+    <summary>Meal timing</summary>
+    <p class="small mute" id="healthTxt">Reads when you eat from Apple Health (for example from FatSecret) to nudge you before long gaps. Never shows calories.</p>
+    <div class="row"><button class="btn prim" id="healthBtn">Connect Apple Health</button></div>
+  </details>
+  <details class="panel">
+    <summary>Your data</summary>
+    <p class="small mute" id="privacy">Stays on this device. Back it up before changing phones.</p>
     <div class="row"><button class="btn prim" id="exportBtn">Save a backup</button><label class="btn soft" for="importFile">Restore a backup</label><input type="file" id="importFile" accept="application/json,.json" hidden></div>
     <p class="small" id="importMsg" hidden></p>
     <div class="row"><button class="linkbtn" id="eraseBtn">Erase all my data</button>
     <span id="eraseConfirm" hidden><span class="small"> This removes every entry for good. </span><button class="linkbtn" id="eraseYes">Yes, erase</button> · <button class="linkbtn" id="eraseNo">Keep it</button></span></div>
-  </div>
+  </details>
 </section>
 </main>
 
@@ -317,11 +351,10 @@ img{max-width:100%}
       </div>
       <div class="card">
         <h3>HALT: what might you really need?</h3>
-        <p class="note">Tap any that fit.</p>
         <div class="halt" id="halt"></div>
         <div class="advice" id="advice"></div>
       </div>
-      <button class="btn" data-go="surf">Ride the wave</button>
+      <div class="row"><button class="btn" data-go="surf">Ride the wave</button><button class="btn ghost" id="talkFromUrge">Talk it through</button></div>
     </div>
 
     <div data-p="surf" hidden>
@@ -336,14 +369,13 @@ img{max-width:100%}
           <div class="breath"><div class="circle" id="circle"></div><b id="breathTxt">Breathe in 4 · out 6</b></div>
         </div>
       </div>
-      <div class="card"><p class="prompt" id="prompt"></p><p class="note">Urges rise, peak and fall, usually within 20 to 30 minutes, whether or not you act on them. Watch it like a wave.</p></div>
+      <div class="card"><p class="prompt" id="prompt"></p></div>
       <button class="btn" data-go="done">I'm ready to check in</button>
     </div>
 
     <div data-p="ground" hidden>
       <div class="card g54">
         <h3>5-4-3-2-1</h3>
-        <p class="note">Name each one out loud or in your head, then tap a dot.</p>
         <ul id="g54"></ul>
       </div>
     </div>
@@ -351,7 +383,7 @@ img{max-width:100%}
     <div data-p="distract" hidden>
       <div class="card">
         <h3>Delay and do something else</h3>
-        <p class="note">Pick one and do it for 15 minutes, away from the kitchen. You can decide about food after.</p>
+        <p class="note">Pick one, for 15 minutes.</p>
         <ul class="dlist" id="dlist"></ul>
         <div class="row"><input type="text" id="dnew" placeholder="Add your own" aria-label="Add your own activity" style="flex:1"><button class="btn" id="dadd">Add</button></div>
       </div>
@@ -360,7 +392,6 @@ img{max-width:100%}
     <div data-p="reframe" hidden>
       <div class="card">
         <h3>Answer the urge's voice</h3>
-        <p class="note">The thought on top, a kinder and truer answer below.</p>
         <div class="ref" id="ref"></div>
       </div>
     </div>
@@ -386,7 +417,7 @@ img{max-width:100%}
   <div class="wrap">
     <div class="ovtop"><h2 id="slipTitle">Thank you for being honest</h2><button class="x" id="slipClose">Close</button></div>
     <div class="card">
-      <p>A binge doesn't erase the days before it. Your total binge-free days stay counted, every fish and tree you've grown stays, and your next regular meal is the fresh start.</p>
+      <p>Nothing you've grown is lost. Your next meal is the fresh start.</p>
       <label class="f" for="slipDate">When</label>
       <input type="date" id="slipDate" style="max-width:220px">
       <label class="f">What came before it?</label>
@@ -398,11 +429,24 @@ img{max-width:100%}
   </div>
 </div>
 
+<!-- Talk it through -->
+<div class="ov" id="chatOv" hidden role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+  <div class="wrap">
+    <div class="ovtop"><h2 id="chatTitle">Talk it through</h2><div class="row" style="margin:0"><button class="linkbtn" id="chatClear" style="color:var(--seaInk)">Clear</button><button class="x" id="chatClose">Close</button></div></div>
+    <p class="chathint">Not a therapist; for crisis use the <a href="https://findahelpline.com" target="_blank" rel="noopener">helpline</a>.</p>
+    <div class="chatlog" id="chatLog" aria-live="polite"></div>
+    <form class="chatbar" id="chatForm">
+      <textarea id="chatIn" rows="1" placeholder="What's happening?" aria-label="Your message"></textarea>
+      <button class="btn" id="chatSend" type="submit">Send</button>
+    </form>
+  </div>
+</div>
+
 <!-- Start date -->
 <div class="ov" id="startOv" hidden role="dialog" aria-modal="true" aria-labelledby="startTitle">
   <div class="wrap">
     <div class="ovtop"><h2 id="startTitle">When did this stretch begin?</h2><button class="x" id="startClose">Close</button></div>
-    <div class="card"><p>Pick the first day of your current binge-free stretch. If you're starting now, today is perfect.</p>
+    <div class="card">
       <input type="date" id="startDate" style="max-width:220px"></div>
     <button class="btn" id="startSave">Save</button>
   </div>
@@ -435,7 +479,9 @@ let LOG=[];
 let store={mode:'local'};
 try{const raw=localStorage.getItem('cw-state');if(raw)S=Object.assign(S,JSON.parse(raw));const lg=localStorage.getItem('cw-log');if(lg)LOG=JSON.parse(lg)}catch(e){}
 
-const cache=()=>{try{localStorage.setItem('cw-state',JSON.stringify(S));localStorage.setItem('cw-log',JSON.stringify(LOG))}catch(e){}};
+const NATIVE=!!(window.__CW_NATIVE||window.ReactNativeWebView);
+const toNative=m=>{try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(m))}catch(e){}};
+const cache=()=>{try{localStorage.setItem('cw-state',JSON.stringify(S));localStorage.setItem('cw-log',JSON.stringify(LOG))}catch(e){}toNative({type:'save',state:S,log:LOG})};
 const saved=t=>{$('#saveState').textContent=t};
 let toastT;
 const toast=m=>{let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)};
@@ -484,6 +530,7 @@ function render(){
   if(S.slips.length){$('#entries').insertAdjacentHTML('beforeend','<li style="border:0;padding-left:0"><button class="linkbtn" id="undoSlip">Undo the last logged binge</button></li>');$('#undoSlip').onclick=undoSlip}
   renderDistract();
   if(window.worldSync)worldSync();
+  if(window.renderRiskNow)renderRiskNow();
 }
 
 // chips helper
@@ -624,8 +671,7 @@ function worldSync(){
   const n=dates.length,u=wins.length;
   $('#tTitle').textContent=sea?'Your aquarium':'Your forest';
   $('#tCount').textContent=sea?`${plural(n,'fish').replace('fishs','fish')} · ${plural(u,'plant')}`:`${plural(n,'tree')} · ${plural(u,'flower')}`;
-  $('#tCap').textContent=sea?'A fish joins after every binge-free day, an angelfish every 7th day, a sea turtle every 30th. Plants grow for each urge you ride out. Tap the water to feed them, tap a fish to see its day.':'A tree is planted after every binge-free day, a pine every 7th day, a blossom tree every 30th. Flowers bloom for each urge you ride out. Tap a tree to see its day, tap the sky for rain.';
-  $('#tEmpty').textContent=n?'':(sea?'Your first fish arrives after your first binge-free day.':'Your first tree is planted after your first binge-free day.');
+  $('#tEmpty').textContent=n?'':(sea?'Your first fish arrives tomorrow.':'Your first tree grows tomorrow.');
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===(S.world||'sea')));
   if(sig!==WD.sig&&WD.w){WD.sig=sig;worldBuild()}
   if(n>(S.seen??n)){WD.newIdx=WD.items.length-1;WD.newT=7;toast(sea?`A new fish joined your aquarium for day ${n}. 🐟`.replace(' 🐟',''):`A new tree was planted for day ${n}.`)}
@@ -635,35 +681,112 @@ function sizeWorld(){const r=WD.box.getBoundingClientRect();WD.dpr=Math.min(2,de
 const tankRO=new ResizeObserver(sizeWorld);tankRO.observe(WD.box);
 $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.world=b.dataset.w;WD.food=[];WD.drops=[];saveState();worldSync();drawWorld(0)};
 
+// cartoon helpers: soft dark outlines, round shapes, big friendly eyes
+const OL='rgba(12,40,48,.55)',OLF='rgba(40,70,35,.45)';
+function eye(c,x,y,r){c.fillStyle='#fff';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();c.fillStyle='#10262b';c.beginPath();c.arc(x+r*.22,y+r*.08,r*.56,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x+r*.42,y-r*.18,r*.22,0,7);c.fill()}
+function smile(c,x,y,r){c.beginPath();c.arc(x,y,r,.15*Math.PI,.85*Math.PI);c.stroke()}
+function cheek(c,x,y,rx,ry){c.fillStyle='rgba(255,120,150,.5)';c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
+// several circles with a single outer outline (stroke first, then fill on top)
+function puff(c,parts,fill,ol,lw){c.lineWidth=lw;c.strokeStyle=ol;for(const[x,y,r]of parts){c.beginPath();c.arc(x,y,r,0,7);c.stroke()}c.fillStyle=fill;for(const[x,y,r]of parts){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}
 function drawFish(c,f,t){
-  const s=f.s,wag=Math.sin(t*8+f.ph)*s*.25;c.save();c.translate(f.x,f.y);c.scale(f.vx<0?-1:1,1);
+  const s=f.s,wag=Math.sin(t*8+f.ph)*s*.22;c.save();c.translate(f.x,f.y);c.scale(f.vx<0?-1:1,1);c.lineJoin='round';c.lineCap='round';c.lineWidth=Math.max(1.2,s*.11);c.strokeStyle=OL;
   if(f.kind==='big'){ // sea turtle
-    c.fillStyle='#7cc48a';[[-.5,-.55],[-.5,.55],[.45,-.6],[.45,.6]].forEach(([a,b],k)=>{c.beginPath();c.ellipse(s*a,s*b,s*.38,s*.16,(b>0?1:-1)*(.6+Math.sin(t*3+k)*.3),0,7);c.fill()});
-    c.beginPath();c.ellipse(s*1.05,0,s*.3,s*.24,0,0,7);c.fill();
-    c.fillStyle='#3f7d4a';c.beginPath();c.ellipse(0,0,s*.9,s*.62,0,0,7);c.fill();
-    c.fillStyle='#5a9a5c';for(const[a,b]of[[0,0],[-.45,-.2],[-.45,.2],[.4,-.2],[.4,.2]]){c.beginPath();c.ellipse(s*a,s*b,s*.2,s*.15,0,0,7);c.fill()}
-    c.fillStyle='#10262b';c.beginPath();c.arc(s*1.15,-s*.08,s*.05,0,7);c.fill();c.restore();return}
+    c.fillStyle='#8fd49b';[[-.55,-.62],[-.55,.62],[.45,-.66],[.45,.66]].forEach(([a,b],k)=>{c.beginPath();c.ellipse(s*a,s*b,s*.42,s*.18,(b>0?1:-1)*(.6+Math.sin(t*3+k)*.3),0,7);c.fill();c.stroke()});
+    c.beginPath();c.ellipse(s*1.08,0,s*.38,s*.31,0,0,7);c.fill();c.stroke();
+    c.fillStyle='#4f9a5a';c.beginPath();c.ellipse(0,0,s*.95,s*.68,0,0,7);c.fill();c.stroke();
+    c.fillStyle='#7cc476';for(const[a,b,r]of[[0,0,.26],[-.52,-.22,.16],[-.52,.22,.16],[.46,-.22,.16],[.46,.22,.16]]){c.beginPath();c.arc(s*a,s*b,s*r,0,7);c.fill()}
+    eye(c,s*1.16,-s*.08,s*.12);c.lineWidth=Math.max(1,s*.06);smile(c,s*1.2,s*.04,s*.12);c.restore();return}
   c.fillStyle=f.c;
-  c.beginPath();c.moveTo(-s*.7,0);c.lineTo(-s*1.45,-s*.55+wag);c.lineTo(-s*1.3,0);c.lineTo(-s*1.45,s*.55+wag);c.closePath();c.fill();
-  if(f.kind==='mid'){c.beginPath();c.moveTo(-s*.2,-s*.4);c.lineTo(s*.1,-s*1.3);c.lineTo(s*.45,-s*.35);c.moveTo(-s*.2,s*.4);c.lineTo(s*.1,s*1.3);c.lineTo(s*.45,s*.35);c.fill()}
-  c.beginPath();c.ellipse(0,0,s,s*(f.kind==='mid'?.75:.55),0,0,7);c.fill();
-  c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(s*.1,-s*.18,s*.55,s*.16,0,0,7);c.fill();
-  if(f.kind==='mid'){c.fillStyle='rgba(20,30,40,.35)';for(const a of[-.35,.15])c.fillRect(s*a,-s*.7,s*.16,s*1.4)}
-  c.fillStyle='#fff';c.beginPath();c.arc(s*.55,-s*.1,s*.17,0,7);c.fill();c.fillStyle='#10262b';c.beginPath();c.arc(s*.6,-s*.1,s*.09,0,7);c.fill();
+  // rounded tail
+  c.beginPath();c.moveTo(-s*.75,0);c.quadraticCurveTo(-s*1.2,-s*.2,-s*1.5,-s*.6+wag);c.quadraticCurveTo(-s*1.25,0,-s*1.5,s*.6+wag);c.quadraticCurveTo(-s*1.2,s*.2,-s*.75,0);c.fill();c.stroke();
+  if(f.kind==='mid'){c.beginPath();c.moveTo(-s*.3,-s*.5);c.quadraticCurveTo(-s*.1,-s*1.45,s*.45,-s*.45);c.fill();c.stroke();c.beginPath();c.moveTo(-s*.3,s*.5);c.quadraticCurveTo(-s*.1,s*1.45,s*.45,s*.45);c.fill();c.stroke()}
+  else{c.beginPath();c.moveTo(-s*.35,-s*.5);c.quadraticCurveTo(0,-s*.95,s*.3,-s*.52);c.fill();c.stroke()}
+  const ry=s*(f.kind==='mid'?.8:.62);
+  c.beginPath();c.ellipse(0,0,s,ry,0,0,7);c.fill();
+  if(f.kind==='mid'){c.save();c.clip();c.fillStyle='rgba(20,30,40,.28)';for(const a of[-.4,.1])c.fillRect(s*a,-s,s*.18,s*2);c.restore()}
+  c.beginPath();c.ellipse(0,0,s,ry,0,0,7);c.stroke();
+  c.fillStyle='rgba(255,255,255,.38)';c.beginPath();c.ellipse(-s*.05,-ry*.45,s*.5,ry*.22,0,0,7);c.fill();
+  cheek(c,s*.38,ry*.32,s*.14,s*.09);
+  eye(c,s*.5,-ry*.2,s*.26);
+  c.lineWidth=Math.max(1,s*.08);smile(c,s*.72,ry*.12,s*.14);
   c.restore();
 }
+const sandY=(x,H)=>H-26-Math.sin(x/70)*7;
+function drawCastle(c,x,y,s){
+  c.save();c.translate(x,y);c.lineWidth=1.6;c.strokeStyle=OL;c.lineJoin='round';
+  const wall='#f3b4b0',dark='#d98c8c';
+  const tower=(tx,w,h)=>{c.fillStyle=wall;c.beginPath();c.rect(tx-w/2,-h,w,h);c.fill();c.stroke();for(let k=0;k<3;k++){c.beginPath();c.rect(tx-w/2+k*w/3+1,-h-5*s,w/3-2,5*s);c.fill();c.stroke()}};
+  tower(-14*s,12*s,30*s);tower(14*s,12*s,30*s);
+  c.fillStyle=wall;c.beginPath();c.rect(-10*s,-22*s,20*s,22*s);c.fill();c.stroke();
+  tower(0,14*s,40*s);
+  c.fillStyle='#5a3b4a';c.beginPath();c.moveTo(-4*s,0);c.lineTo(-4*s,-8*s);c.arc(0,-8*s,4*s,Math.PI,0);c.lineTo(4*s,0);c.fill();
+  c.fillStyle=dark;for(const wx of[-14*s,0,14*s]){c.beginPath();c.arc(wx,-(wx?22:30)*s,2.2*s,0,7);c.fill()}
+  c.restore();
+}
+function drawCoral(c,x,y,s,col,t,seed){
+  c.save();c.lineCap='round';
+  const br=(x0,y0,a,l,d)=>{if(d>3)return;const x1=x0+Math.cos(a)*l,y1=y0+Math.sin(a)*l;
+    c.strokeStyle=OL;c.lineWidth=(6.5-d*1.3)*s+2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+    c.strokeStyle=col;c.lineWidth=(6.5-d*1.3)*s;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+    br(x1,y1,a-.5-rnd(seed,d)*.2,l*.72,d+1);br(x1,y1,a+.45,l*.7,d+1)};
+  br(x,y,-Math.PI/2+Math.sin(t*.7+seed)*.04,20*s,0);c.restore();
+}
+function drawStar(c,x,y,r,rot,col){
+  c.save();c.translate(x,y);c.rotate(rot);c.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?r*.48:r;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();
+  c.fillStyle=col;c.lineJoin='round';c.lineWidth=1.5;c.strokeStyle=OL;c.fill();c.stroke();
+  c.fillStyle='#10262b';c.beginPath();c.arc(-r*.18,-r*.1,r*.09,0,7);c.arc(r*.18,-r*.1,r*.09,0,7);c.fill();c.lineWidth=1.2;smile(c,0,r*.05,r*.16);c.restore();
+}
+function drawShell(c,x,y,r,col){
+  c.save();c.translate(x,y);c.lineWidth=1.4;c.strokeStyle=OL;c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.arc(0,0,r,Math.PI,0);c.closePath();c.fill();c.stroke();
+  c.strokeStyle='rgba(12,40,48,.35)';for(const a of[.25,.42,.58,.75]){c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(Math.PI+a*Math.PI)*r*.92,Math.sin(Math.PI+a*Math.PI)*r*.92);c.stroke()}c.restore();
+}
+function drawCrab(c,x,y,t){
+  c.save();c.translate(x,y);c.lineWidth=1.5;c.strokeStyle=OL;c.lineCap='round';
+  const step=Math.sin(t*6)*2;c.strokeStyle='#d94f45';c.lineWidth=2.2;
+  for(const sd of[-1,1])for(let k=0;k<3;k++){c.beginPath();c.moveTo(sd*7,-3+k*2);c.lineTo(sd*13,2+k*2+(k%2?step:-step));c.stroke()}
+  c.strokeStyle=OL;c.lineWidth=1.5;c.fillStyle='#f26b5b';
+  for(const sd of[-1,1]){c.beginPath();c.ellipse(sd*14,-9+Math.sin(t*3+sd)*1.5,4.5,3.5,0,0,7);c.fill();c.stroke()}
+  c.beginPath();c.ellipse(0,-4,11,7,0,0,7);c.fill();c.stroke();
+  for(const sd of[-1,1]){c.beginPath();c.moveTo(sd*4,-9);c.lineTo(sd*5,-15);c.stroke();eye(c,sd*5,-17,2.8)}
+  c.lineWidth=1.2;smile(c,0,-4,3);c.restore();
+}
+function drawJelly(c,x,y,t){
+  c.save();c.translate(x,y);c.lineWidth=1.4;c.strokeStyle='rgba(120,60,120,.45)';
+  for(let k=0;k<4;k++){c.beginPath();c.moveTo(-7+k*4.6,4);for(let j=1;j<=5;j++)c.lineTo(-7+k*4.6+Math.sin(t*3+k+j)*2.5,4+j*5);c.stroke()}
+  c.fillStyle='rgba(247,161,196,.75)';c.beginPath();c.arc(0,4,11,Math.PI,0);c.quadraticCurveTo(0,8,-11,4);c.fill();c.stroke();
+  c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(-4,-2,3,2,-.5,0,7);c.fill();
+  c.fillStyle='#10262b';c.beginPath();c.arc(-3.5,1,1.3,0,7);c.arc(3.5,1,1.3,0,7);c.fill();c.lineWidth=1;c.strokeStyle='#10262b';smile(c,0,2,2);c.restore();
+}
 function drawSea(c,W,H,t,dt){
-  let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3fb0bd');g.addColorStop(.55,'#167a8a');g.addColorStop(1,'#0b4552');c.fillStyle=g;c.fillRect(0,0,W,H);
-  c.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<4;i++){const x=W*(.1+i*.27)+Math.sin(t*.3+i)*20;c.beginPath();c.moveTo(x,0);c.lineTo(x+40,0);c.lineTo(x+120,H);c.lineTo(x+50,H);c.fill()}
-  // sand and rocks
-  c.fillStyle='#e3c98f';c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=20)c.lineTo(x,H-26-Math.sin(x/70)*7);c.lineTo(W,H);c.fill();
-  c.fillStyle='#5d6f78';c.beginPath();c.ellipse(W*.82,H-26,46,30,0,Math.PI,0);c.fill();c.fillStyle='#7a8d96';c.beginPath();c.ellipse(W*.78,H-24,28,20,0,Math.PI,0);c.fill();
-  // plants
-  WD.plants.forEach(p=>{const by=H-24-Math.sin(p.x/70)*7;for(let k=-1;k<=1;k++){c.strokeStyle=p.base?'#2f7d5b':'#43b27a';c.lineWidth=p.base?6:5;c.lineCap='round';c.beginPath();c.moveTo(p.x+k*7,by);const sw=Math.sin(t*1.3+p.ph+k)*14;c.quadraticCurveTo(p.x+k*9+sw,by-p.h*.55,p.x+k*5+sw*1.4,by-p.h*(1-Math.abs(k)*.2));c.stroke()}
-    if(!p.base){c.fillStyle=p.c;c.beginPath();c.arc(p.x+Math.sin(t*1.3+p.ph)*14*1.4,by-p.h,5,0,7);c.fill()}});
+  let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#62d2d8');g.addColorStop(.4,'#2aa1b1');g.addColorStop(1,'#0d5868');c.fillStyle=g;c.fillRect(0,0,W,H);
+  // surface shimmer and sun rays
+  c.fillStyle='rgba(255,255,255,.2)';c.beginPath();c.moveTo(0,0);for(let x=0;x<=W+10;x+=10)c.lineTo(x,7+Math.sin(x/22+t*1.4)*3);c.lineTo(W,0);c.fill();
+  c.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<4;i++){const x=W*(.05+i*.27)+Math.sin(t*.3+i)*18;c.beginPath();c.moveTo(x,0);c.lineTo(x+38,0);c.lineTo(x+120,H);c.lineTo(x+52,H);c.fill()}
+  // light caustics
+  c.strokeStyle='rgba(255,255,255,.09)';c.lineWidth=2;for(let i=0;i<4;i++){const y0=H*(.12+i*.1);c.beginPath();for(let x=0;x<=W;x+=12)c.lineTo(x,y0+Math.sin(x/16+t*1.1+i*2)*3);c.stroke()}
+  // far dune, castle, coral, rock
+  c.fillStyle='#d9bd85';c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=16)c.lineTo(x,H-44-Math.sin(x/55+1)*9);c.lineTo(W,H);c.fill();
+  drawCastle(c,W*.17,H-36,1.15);
+  drawCoral(c,W*.56,H-30,1,'#ff8fb1',t,3);drawCoral(c,W*.93,H-28,.8,'#ffa45c',t,7);
+  // kelp: base kelp plus one plant per urge ridden out (with a bloom on top)
+  WD.plants.forEach(p=>{const by=sandY(p.x,H)+2;for(let k=-1;k<=1;k++){const sw=Math.sin(t*1.3+p.ph+k)*12,hh=p.h*(1-Math.abs(k)*.22);
+      const draw=(lw,col)=>{c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.beginPath();c.moveTo(p.x+k*7,by);c.quadraticCurveTo(p.x+k*9+sw,by-hh*.55,p.x+k*5+sw*1.4,by-hh);c.stroke()};
+      draw((p.base?7:6)+2.5,OL);draw(p.base?7:6,p.base?'#2f8a5f':'#47bb7e');
+      c.fillStyle=p.base?'#3fa06e':'#62cf91';for(const q of[.35,.65]){c.beginPath();c.ellipse(p.x+k*8+sw*q*1.2+5,by-hh*q,5,2.6,-.5,0,7);c.fill()}}
+    if(!p.base){const bx=p.x+Math.sin(t*1.3+p.ph)*12*1.4,byy=by-p.h;c.lineWidth=1.4;c.strokeStyle=OL;c.fillStyle=p.c;for(let a=0;a<5;a++){c.beginPath();c.arc(bx+Math.cos(a*1.257)*4.5,byy+Math.sin(a*1.257)*4.5,3.6,0,7);c.fill();c.stroke()}c.fillStyle='#ffd166';c.beginPath();c.arc(bx,byy,2.8,0,7);c.fill()}});
+  // near dune with outline, pebbles, shells and a starfish
+  c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=12)c.lineTo(x,sandY(x,H));c.lineTo(W,H);c.fillStyle='#f2d99d';c.fill();
+  c.strokeStyle='rgba(150,110,50,.45)';c.lineWidth=2;c.beginPath();for(let x=0;x<=W;x+=12)c.lineTo(x,sandY(x,H));c.stroke();
+  c.fillStyle='rgba(170,130,70,.35)';for(let i=0;i<14;i++){const x=rnd(i,21)*W;c.beginPath();c.arc(x,sandY(x,H)+6+rnd(i,22)*14,1.4+rnd(i,23)*1.6,0,7);c.fill()}
+  c.lineWidth=1.6;c.strokeStyle=OL;c.fillStyle='#8697a0';c.beginPath();c.ellipse(W*.8,H-22,30,20,0,Math.PI,0);c.fill();c.stroke();c.fillStyle='#a3b3bb';c.beginPath();c.ellipse(W*.76,H-20,17,12,0,Math.PI,0);c.fill();c.stroke();
+  drawShell(c,W*.66,sandY(W*.66,H)+12,7,'#ffd1dc');drawShell(c,W*.07,sandY(W*.07,H)+14,6,'#fff1c9');
+  drawStar(c,W*.38,sandY(W*.38,H)+12,9,.3+Math.sin(t*.5)*.05,'#ff9f68');
+  // a crab strolls along the sand, a jellyfish drifts above
+  const cx=W*.5+Math.sin(t*.22)*W*.32;drawCrab(c,cx,sandY(cx,H)+10,t);
+  drawJelly(c,W*.72+Math.sin(t*.18)*W*.12,H*.22+Math.sin(t*.6)*8,t);
   // bubbles
-  if(dt&&Math.random()<.06)WD.bub.push({x:W*.82+Math.random()*20-10,y:H-50,r:2+Math.random()*4});
-  c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.2;WD.bub=WD.bub.filter(b=>{b.y-=dt*40;b.x+=Math.sin(b.y/14)*.4;c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.stroke();return b.y>-10});
+  if(dt&&Math.random()<.07)WD.bub.push({x:W*.8+Math.random()*16-8,y:H-42,r:2+Math.random()*4});
+  c.lineWidth=1.3;WD.bub=WD.bub.filter(b=>{b.y-=dt*40;b.x+=Math.sin(b.y/14)*.4;c.strokeStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.stroke();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.25,0,7);c.fill();return b.y>-10});
   // food
   c.fillStyle='#c46a2c';WD.food=WD.food.filter(p=>{p.y=Math.min(p.y+dt*28,H-30);p.life-=dt;c.beginPath();c.arc(p.x,p.y,3,0,7);c.fill();return p.life>0});
   // fish
@@ -677,23 +800,71 @@ function drawSea(c,W,H,t,dt){
     drawFish(c,f,t)});
 }
 function drawTree(c,p,t,grow){
-  const s=p.sc*(p.kind==='big'?1.7:1)*grow,sw=Math.sin(t*1.1+p.ph)*(.035+WD.rain*.03);
-  c.save();c.translate(p.x,p.y);c.fillStyle='rgba(20,60,30,.22)';c.beginPath();c.ellipse(0,0,26*s,6*s,0,0,7);c.fill();c.rotate(sw);
-  c.fillStyle='#7a5134';c.fillRect(-3.5*s,-34*s,7*s,34*s);
-  if(p.kind==='mid'){c.fillStyle='#2d6a4f';for(let k=0;k<3;k++){c.beginPath();c.moveTo(0,-(92-k*20)*s);c.lineTo(-(20+k*6)*s,-(40-k*0)*s-k*16*s+16*s);c.lineTo((20+k*6)*s,-(40)*s-k*16*s+16*s);c.fill()}}
-  else{c.fillStyle=p.c;for(const[a,b,r]of[[-12,-44,17],[12,-46,16],[0,-60,20]]){c.beginPath();c.arc(a*s,b*s,r*s,0,7);c.fill()}
-    c.fillStyle='rgba(255,255,255,.16)';c.beginPath();c.arc(-5*s,-66*s,9*s,0,7);c.fill();
-    if(p.kind==='big'){c.fillStyle='#f6a8c6';for(let k=0;k<9;k++){c.beginPath();c.arc((rnd(p.n,k)*40-20)*s,(-38-rnd(p.n,k+9)*36)*s,3.5*s,0,7);c.fill()}}}
+  const s=p.sc*(p.kind==='big'?1.6:1)*grow,sw=Math.sin(t*1.1+p.ph)*(.035+WD.rain*.03);
+  c.save();c.translate(p.x,p.y);c.fillStyle='rgba(20,60,30,.2)';c.beginPath();c.ellipse(0,0,24*s,5.5*s,0,0,7);c.fill();c.rotate(sw);c.lineJoin='round';
+  c.lineWidth=1.8;c.strokeStyle=OLF;c.fillStyle='#8a5a3a';c.beginPath();c.moveTo(-4*s,0);c.lineTo(-3*s,-34*s);c.lineTo(3*s,-34*s);c.lineTo(4*s,0);c.closePath();c.fill();c.stroke();
+  if(p.kind==='mid'){ // pine
+    for(let k=0;k<3;k++){const top=-(96-k*22)*s,base=-(44-k*14)*s,w=(18+k*7)*s;c.fillStyle=['#2f7a55','#2a6e4c','#245f42'][k];c.beginPath();c.moveTo(0,top);c.quadraticCurveTo(w*.3,top+(base-top)*.5,w,base);c.quadraticCurveTo(0,base+6*s,-w,base);c.quadraticCurveTo(-w*.3,top+(base-top)*.5,0,top);c.fill();c.stroke()}
+  }else{
+    puff(c,[[-13*s,-44*s,16*s],[13*s,-46*s,15*s],[0,-60*s,19*s],[0,-42*s,14*s]],p.c,OLF,3.2);
+    c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.ellipse(-6*s,-68*s,8*s,5*s,-.4,0,7);c.fill();
+    if(p.kind==='big'){c.fillStyle='#f6a8c6';c.lineWidth=1;c.strokeStyle='rgba(200,90,130,.6)';for(let k=0;k<10;k++){c.beginPath();c.arc((rnd(p.n,k)*40-20)*s,(-36-rnd(p.n,k+9)*36)*s,3.6*s,0,7);c.fill();c.stroke()}}
+    else if(p.n%3===0){c.fillStyle='#ff6b6b';for(let k=0;k<4;k++){c.beginPath();c.arc((rnd(p.n,k)*30-15)*s,(-40-rnd(p.n,k+5)*26)*s,2.6*s,0,7);c.fill()}}
+  }
   c.restore();
 }
 function drawForest(c,W,H,t,dt){
-  let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8fd3e8');g.addColorStop(.6,'#dff3ea');c.fillStyle=g;c.fillRect(0,0,W,H);
-  c.fillStyle='#ffd166';c.beginPath();c.arc(W*.85,H*.15,26,0,7);c.fill();
-  c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<3;i++){const x=((t*8*(i+1)*.4+i*W*.4)%(W+160))-80,y=H*(.1+i*.08);for(const[a,b,r]of[[0,0,16],[18,-6,20],[38,0,15]]){c.beginPath();c.arc(x+a,y+b,r,0,7);c.fill()}}
-  const hill=(y0,amp,f,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=16)c.lineTo(x,y0+Math.sin(x/f)*amp);c.lineTo(W,H);c.fill()};
-  hill(H*.5,10,90,'#a9d8a3');hill(H*.58,8,60,'#86c486');hill(H*.66,6,110,'#6db56f');
-  const k=WD.items.length;WD.items.forEach((p,i)=>{const grow=i===WD.newIdx&&WD.newT>0?Math.min(1,(7-WD.newT)/2):1;drawTree(c,p,t,Math.max(.05,grow))});
-  WD.plants.forEach(p=>{const y=H-10-rnd(p.ph*10,1)*H*.08;c.strokeStyle='#3d8b4a';c.lineWidth=2;c.beginPath();c.moveTo(p.x,y);c.lineTo(p.x+Math.sin(t*2+p.ph)*2,y-14);c.stroke();c.fillStyle=p.c;for(let a=0;a<5;a++){c.beginPath();c.arc(p.x+Math.cos(a*1.26)*4,y-14+Math.sin(a*1.26)*4,3,0,7);c.fill()}c.fillStyle='#ffd166';c.beginPath();c.arc(p.x,y-14,2.2,0,7);c.fill()});
+  const hr=new Date().getHours(),night=hr>=20||hr<6;
+  let g=c.createLinearGradient(0,0,0,H*.7);if(night){g.addColorStop(0,'#1c2a5c');g.addColorStop(1,'#56629e')}else{g.addColorStop(0,'#7fcdea');g.addColorStop(1,'#fde9c9')}c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(night){for(let i=0;i<26;i++){c.fillStyle=`rgba(255,255,230,${.4+.5*Math.abs(Math.sin(t*1.5+i))})`;c.beginPath();c.arc(rnd(i,31)*W,rnd(i,32)*H*.45,1+rnd(i,33)*1.2,0,7);c.fill()}}
+  // smiling sun by day, sleepy moon at night
+  const sx=W*.82,sy=H*.16;c.lineWidth=2;c.lineCap='round';
+  if(night){c.fillStyle='#f6f0cf';c.strokeStyle='rgba(120,110,60,.5)';c.beginPath();c.arc(sx,sy,20,0,7);c.fill();c.stroke();c.strokeStyle='#5a5530';c.lineWidth=1.6;for(const ex of[-7,4]){c.beginPath();c.arc(sx+ex,sy-3,3,.1*Math.PI,.9*Math.PI);c.stroke()}smile(c,sx-1.5,sy+4,4);cheek(c,sx-11,sy+4,3,2);cheek(c,sx+8,sy+4,3,2)}
+  else{c.strokeStyle='#ffc64a';c.lineWidth=3;for(let k=0;k<12;k++){const a=k*Math.PI/6+t*.15;c.beginPath();c.moveTo(sx+Math.cos(a)*27,sy+Math.sin(a)*27);c.lineTo(sx+Math.cos(a)*35,sy+Math.sin(a)*35);c.stroke()}
+    c.fillStyle='#ffd166';c.strokeStyle='#e3a43c';c.lineWidth=2;c.beginPath();c.arc(sx,sy,22,0,7);c.fill();c.stroke();
+    c.fillStyle='#6b4a12';c.beginPath();c.arc(sx-7,sy-4,2.4,0,7);c.arc(sx+7,sy-4,2.4,0,7);c.fill();c.strokeStyle='#6b4a12';c.lineWidth=1.8;smile(c,sx,sy+2,7);cheek(c,sx-12,sy+5,4,2.6);cheek(c,sx+12,sy+5,4,2.6)}
+  // distant mountains with snowy caps
+  const mtn=(mx,mw,mh,col)=>{const by=H*.55;c.fillStyle=col;c.strokeStyle='rgba(60,80,120,.35)';c.lineWidth=1.5;c.beginPath();c.moveTo(mx-mw,by);c.quadraticCurveTo(mx-mw*.25,by-mh*.7,mx,by-mh);c.quadraticCurveTo(mx+mw*.25,by-mh*.7,mx+mw,by);c.fill();c.stroke();
+    c.fillStyle=night?'#c9d2ea':'#fff';c.beginPath();c.moveTo(mx-mw*.24,by-mh*.72);c.quadraticCurveTo(mx-mw*.1,by-mh*.92,mx,by-mh);c.quadraticCurveTo(mx+mw*.1,by-mh*.92,mx+mw*.24,by-mh*.72);c.lineTo(mx+mw*.1,by-mh*.66);c.lineTo(mx,by-mh*.74);c.lineTo(mx-mw*.1,by-mh*.66);c.fill()};
+  mtn(W*.28,W*.3,H*.32,night?'#3f4f86':'#a7bde0');mtn(W*.62,W*.26,H*.24,night?'#4a5b93':'#b9cbe8');
+  // puffy clouds drifting
+  for(let i=0;i<3;i++){const x=((t*8*(i+1)*.4+i*W*.4)%(W+160))-80,y=H*(.1+i*.08);puff(c,[[x,y,13],[x+16,y-7,17],[x+34,y,13],[x+17,y+4,13]],night?'rgba(200,210,240,.85)':'#fff',night?'rgba(80,90,140,.4)':'rgba(120,160,190,.45)',3)}
+  // birds
+  if(!night){c.strokeStyle='#3d4a5c';c.lineWidth=1.8;for(let i=0;i<3;i++){const bx=((t*16+i*W*.37)%(W+40))-20,by=H*(.22+i*.05)+Math.sin(t*1.5+i)*4,f=Math.sin(t*8+i)*3;c.beginPath();c.moveTo(bx-6,by-f);c.quadraticCurveTo(bx-3,by-3,bx,by);c.quadraticCurveTo(bx+3,by-3,bx+6,by-f);c.stroke()}}
+  // rolling hills with soft outlines
+  const hill=(y0,amp,fq,col)=>{c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=12)c.lineTo(x,y0+Math.sin(x/fq)*amp);c.lineTo(W,H);c.fillStyle=col;c.fill();c.strokeStyle='rgba(40,90,40,.3)';c.lineWidth=2;c.beginPath();for(let x=0;x<=W;x+=12)c.lineTo(x,y0+Math.sin(x/fq)*amp);c.stroke()};
+  hill(H*.52,10,90,night?'#4f7a5c':'#b4e0a4');
+  // cottage with smoke on the far hill
+  {const hx=W*.17,hy=H*.52+Math.sin(hx/90)*10+2;c.save();c.translate(hx,hy);c.lineWidth=1.5;c.strokeStyle='rgba(60,40,30,.6)';c.lineJoin='round';
+    c.fillStyle='#b5523e';c.fillRect(7,-30,5,10);c.strokeRect(7,-30,5,10);
+    c.fillStyle='#f6e3c3';c.beginPath();c.rect(-13,-16,26,16);c.fill();c.stroke();
+    c.fillStyle='#e0705a';c.beginPath();c.moveTo(-17,-15);c.lineTo(0,-30);c.lineTo(17,-15);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#8a5a3a';c.beginPath();c.rect(-3,-9,6,9);c.fill();c.stroke();
+    c.fillStyle=night?'#ffd766':'#9ad7ff';c.beginPath();c.rect(5,-12,6,5);c.fill();c.stroke();
+    c.fillStyle=night?'rgba(220,220,240,.5)':'rgba(255,255,255,.75)';for(let k=0;k<3;k++){const ph=(t*.4+k/3)%1;c.beginPath();c.arc(9.5+Math.sin(ph*6+k)*3,-32-ph*22,2.5+ph*4,0,7);c.fill()}
+    c.restore()}
+  hill(H*.6,8,60,night?'#41694d':'#94cf8a');
+  // pond with a lily pad
+  {const px=W*.7,py=H*.72;c.fillStyle=night?'#3b5f8a':'#7cc8e6';c.strokeStyle='rgba(40,90,120,.5)';c.lineWidth=2;c.beginPath();c.ellipse(px,py,W*.13,H*.035,0,0,7);c.fill();c.stroke();
+    c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.ellipse(px-W*.04,py-2,W*.04,2,0,0,7);c.fill();
+    c.fillStyle='#5cae5c';c.lineWidth=1.2;c.beginPath();c.moveTo(px+W*.05,py+2);c.arc(px+W*.05,py+2,5,.3,Math.PI*2-.3);c.closePath();c.fill();c.stroke()}
+  hill(H*.68,6,110,night?'#36603f':'#78c06e');
+  WD.items.forEach((p,i)=>{const grow=i===WD.newIdx&&WD.newT>0?Math.min(1,(7-WD.newT)/2):1;drawTree(c,p,t,Math.max(.05,grow))});
+  // mushrooms
+  for(const[mx,ms]of[[.08,1],[.92,.8],[.45,.7]]){const x=W*mx,y=H-10;c.save();c.translate(x,y);c.scale(ms,ms);c.lineWidth=1.5;c.strokeStyle='rgba(80,40,30,.55)';
+    c.fillStyle='#fff4e0';c.beginPath();c.rect(-3,-9,6,9);c.fill();c.stroke();c.fillStyle='#e85d5d';c.beginPath();c.arc(0,-8,9,Math.PI,0);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#fff';for(const[a,b]of[[-4,-12],[2,-14],[5,-10]]){c.beginPath();c.arc(a,b,1.6,0,7);c.fill()}c.restore()}
+  // flowers: one per urge ridden out
+  WD.plants.forEach(p=>{const y=H-10-rnd(p.ph*10,1)*H*.08,x=p.x+Math.sin(t*2+p.ph)*1.5;c.strokeStyle='#3d8b4a';c.lineWidth=2;c.beginPath();c.moveTo(p.x,y);c.lineTo(x,y-15);c.stroke();
+    c.fillStyle='#5cae5c';c.beginPath();c.ellipse(p.x+3,y-6,3.5,1.8,-.5,0,7);c.fill();
+    c.lineWidth=1.1;c.strokeStyle=OLF;c.fillStyle=p.c;for(let a=0;a<5;a++){c.beginPath();c.ellipse(x+Math.cos(a*1.257)*4.4,y-15+Math.sin(a*1.257)*4.4,3.2,2.4,a*1.257,0,7);c.fill();c.stroke()}c.fillStyle='#ffd166';c.beginPath();c.arc(x,y-15,2.4,0,7);c.fill();c.stroke()});
+  // butterflies by day, fireflies at night
+  if(night){for(let i=0;i<7;i++){const x=W*(.1+rnd(i,41)*.8)+Math.sin(t*.7+i)*14,y=H*(.6+rnd(i,42)*.3)+Math.cos(t*.9+i)*8;c.fillStyle=`rgba(255,240,120,${.3+.6*Math.abs(Math.sin(t*2+i))})`;c.beginPath();c.arc(x,y,2.2,0,7);c.fill()}}
+  else for(let i=0;i<2;i++){const x=W*(.3+i*.35)+Math.sin(t*.6+i*2)*W*.12,y=H*(.5+i*.08)+Math.sin(t*1.3+i)*12,fl=.35+.65*Math.abs(Math.sin(t*9+i));
+    c.save();c.translate(x,y);c.lineWidth=1;c.strokeStyle='rgba(60,40,60,.6)';c.fillStyle=i?'#ffd166':'#ff9fd0';
+    for(const sd of[-1,1]){c.save();c.scale(sd*fl,1);c.beginPath();c.ellipse(4,-2,4,3,-.4,0,7);c.fill();c.stroke();c.beginPath();c.ellipse(3.5,2.5,3,2.2,.4,0,7);c.fill();c.stroke();c.restore()}
+    c.fillStyle='#3d2b3d';c.fillRect(-.8,-4,1.6,8);c.restore()}
+  // rain (tap the sky)
   if(WD.rain>0){WD.rain=Math.max(0,WD.rain-dt);if(Math.random()<.9)for(let i=0;i<4;i++)WD.drops.push({x:Math.random()*W,y:-10})}
   c.strokeStyle='rgba(60,120,170,.55)';c.lineWidth=1.5;WD.drops=WD.drops.filter(d=>{d.y+=dt*420;c.beginPath();c.moveTo(d.x,d.y);c.lineTo(d.x-2,d.y+9);c.stroke();return d.y<H});
 }
@@ -718,26 +889,209 @@ WD.box.addEventListener('click',e=>{
 });
 
 window.worldSync=worldSync;
+
+// ---- Binge-risk note: long gaps without food, under-eating, and the user's own hard hours ----
+// Apple Health data arrives from the native app as a summary only (no calorie numbers).
+let HEALTH={connected:false,hasData:false,lastMealAt:null,todayVsUsual:null};
+const riskDismissed=()=>{try{return JSON.parse(localStorage.getItem('cw-risk-x')||'{}')}catch(e){return{}}};
+function hardHour(){
+  const cut=Date.now()-60*864e5,ev=LOG.filter(e=>e.type==='urge'&&e.at>=cut).map(e=>e.at).concat(S.slips.filter(s=>s.at&&s.at>=cut).map(s=>s.at));
+  if(ev.length<4)return null;
+  const c=Array(24).fill(0);ev.forEach(t=>c[new Date(t).getHours()]++);
+  const now=new Date(),soon=new Date(Date.now()+60*6e4).getHours(),h=now.getHours();
+  for(const x of[h,soon])if(c[x]>=3&&c[x]>=ev.length*.25)return x;
+  return null;
+}
+function riskNote(){
+  const now=new Date(),h=now.getHours(),t=today();
+  if(HEALTH.connected&&HEALTH.hasData){
+    const eight=new Date(now);eight.setHours(8,0,0,0);
+    const since=Math.max(HEALTH.lastMealAt||0,eight.getTime());
+    if(h>=8&&h<21&&Date.now()-since>4*36e5)return{k:'gap',text:'Over 4 hours since you ate. Time for a snack?'};
+    if(h>=15&&HEALTH.todayVsUsual!=null&&HEALTH.todayVsUsual<.5)return{k:'low',text:'Less food than usual today. A proper meal now helps.'};
+  }
+  const hh=hardHour();
+  if(hh!=null)return{k:'hour',text:`Around ${pad(hh)}:00 is often hard. Plan something calming?`};
+  return null;
+}
+function renderRisk(){
+  const r=riskNote(),x=riskDismissed(),el=$('#risk');
+  if(!r||x[r.k]===today()){el.hidden=true;return}
+  $('#riskTxt').textContent=r.text;el.dataset.k=r.k;el.hidden=false;
+}
+$('#riskTalk').onclick=()=>openChat();
+$('#riskX').onclick=()=>{const x=riskDismissed();x[$('#risk').dataset.k]=today();try{localStorage.setItem('cw-risk-x',JSON.stringify(x))}catch(e){}renderRisk()};
+window.cwHealth=sum=>{HEALTH=Object.assign({connected:false,hasData:false,lastMealAt:null,todayVsUsual:null},sum);
+  $('#healthBtn').textContent=HEALTH.connected?'Disconnect':'Connect Apple Health';
+  $('#healthTxt').textContent=HEALTH.connected?(HEALTH.hasData?'Connected. Meal times from Apple Health help time your nudges. Never shows calories.':'Connected, but no meals found yet. In FatSecret, turn on Apple Health sync.'):'Reads when you eat from Apple Health (for example from FatSecret) to nudge you before long gaps. Never shows calories.';
+  renderRisk()};
+$('#healthBtn').onclick=()=>toNative({type:HEALTH.connected?'health-disconnect':'health-connect'});
+if(NATIVE)$('#healthPanel').hidden=false;
+setInterval(renderRisk,60000);
+window.renderRiskNow=renderRisk;renderRisk();
+
+// ---- Talk it through: a calming chat ----
+// Crisis check first, then replyTo(). replyTo is the one place to plug in an AI backend later;
+// the offline guided responder stays as its fallback.
+const CRISIS=/suicid|kill (my ?self|me)|\bend(ing)? (it all|my life|it)\b|take my (own )?life|don'?t want to (live|be alive|be here|exist|wake up)|want to die|wish i (was|were) dead|better off dead|no reason to live|hurt(ing)? myself|harm(ing)? myself|self[- ]?harm|cut(ting)? myself|overdose/i;
+const CRISIS_REPLY={crisis:true,text:"I'm really glad you told me. What you're feeling matters, and you deserve support from a person right now, not an app.\n\nPlease reach out now: Find A Helpline lists free, confidential lines in your country. If you might act on these thoughts or you're in danger, call your local emergency number (112 in Europe, 911 in the US, 999 in the UK).\n\nCould you also message or call someone you trust and tell them you're having a hard time?",links:[['Find A Helpline','https://findahelpline.com']]};
+const TOPICS=[
+ {k:'afterbinge',re:/binged|ate (way )?too much|overate|over-ate|ate everything|ate so much|ate a lot|(feel|feeling|so) (guilty|disgusting|ashamed|gross)|guilt|shame|ruined (it|the day|everything)|i failed|blew it/i,
+  r:["It sounds like you're carrying a lot of guilt right now. A binge doesn't erase the days before it, and it's information, not proof of failure.\n\nOne step: drink some water, and plan your next regular meal at the usual time. Don't skip it to make up, because skipping sets up the next binge.\n\nWhat was going on just before it started?",
+     "Be as gentle with yourself as you'd be with a friend right now. The urge to 'make up for it' tends to keep the cycle going, and the next normal meal breaks it.\n\nWould it help to log it with what came before, so we can spot the pattern?"],acts:[['Log it gently','slip']]},
+ {k:'skipped',re:/skipp?ed|haven'?t eaten|didn'?t eat|not eaten|no (breakfast|lunch|dinner)|starving|so hungry|really hungry|i'?m hungry|dieting|on a diet|restrict|fasting/i,
+  r:["When you've gone a long time without food, your body pushes hard for a lot of it fast. That's biology, not weakness.\n\nOne step: eat a proper meal or snack now, sitting down, on a plate. Something with carbs and protein. That's protection, not a lapse.\n\nWhat could you eat in the next 10 minutes?",
+     "Real hunger needs real food. Eating now is the kindest thing you can do to prevent a binge later.\n\nAfter that, could you plan your next meal or snack for about 3 to 4 hours from now?"]},
+ {k:'fight',re:/fight|argu(e|ed|ing|ment)|yell(ed|ing)?|shout(ed|ing)?|scream|angry|furious|mad at|so mad|pissed|conflict|broke up|break ?up|\bex\b|hurt me|insult/i,
+  r:["That sounds really painful. After a fight, the feelings can be so loud that food looks like the quickest way to turn them down.\n\nOne step: put the feeling somewhere outside your body. Walk briskly for 5 minutes, or write down what you wish you could have said.\n\nWhat hurts most about what happened?",
+     "It makes sense that you're shaken. Food can quiet the feeling for a moment, but it can't fix the conflict, and the feeling usually comes back with guilt attached.\n\nIs there someone you could tell about it right now, even in a short text?"]},
+ {k:'work',re:/\bwork|boss|deadline|job|meeting|colleague|coworker|office|exam|study|studying|assignment|presentation|project/i,
+  r:["Work pressure can build up all day and land on you in the evening. You've been holding a lot.\n\nOne step: write the one thing worrying you most on paper, then close the laptop for 15 minutes. It will still be there, and you'll handle it better rested.\n\nWhat's the part that feels heaviest?",
+     "You don't have to solve all of it tonight. A short break is a better reset than food.\n\nCould you step away from the screen, get some fresh air or water, and come back in 15 minutes?"]},
+ {k:'stress',re:/stress|anxious|anxiety|overwhelm|panic|worried|worry|nervous|on edge|can'?t cope|too much/i,
+  r:["It sounds like a lot is pressing on you. Let's slow your body down first, then think.\n\nOne step: breathe in for 4, out for 6, five times. A longer out-breath tells your nervous system it's safe.\n\nWhen you're done, how strong is the urge from 0 to 10?",
+     "Stress makes the urge feel urgent, but it will peak and pass, usually within 20 to 30 minutes.\n\nWould you like to ride the wave with the timer, or try grounding with 5-4-3-2-1?"],acts:[['Ride the wave','surf'],['Grounding','ground']]},
+ {k:'lonely',re:/lonely|alone|on my own|by myself|nobody|no one|no-one|isolated|left out|miss (him|her|them|someone)|empty house/i,
+  r:["Feeling lonely is one of the hardest triggers. Food can feel like company for a little while.\n\nOne step: reach out to one person right now, even just a short message. They don't have to fix anything.\n\nWho could you text?",
+     "You're not as alone as it feels. Connection is the real need here, not food.\n\nCould you call someone, go somewhere with people around for 10 minutes, or put on a podcast with a friendly voice?"]},
+ {k:'bored',re:/bored|boring|nothing to do|restless|killing time/i,
+  r:["Boredom is sneaky. Eating can feel like something to do with your hands and your mind.\n\nOne step: pick something that keeps your hands busy for 15 minutes, away from the kitchen. A walk, a shower, tidying, a game.\n\nWhat's one thing you could start right now?"],acts:[['Ideas','distract']]},
+ {k:'tired',re:/tired|exhausted|sleepy|no sleep|didn'?t sleep|can'?t sleep|drained|worn out|burn(ed|t) out/i,
+  r:["When you're exhausted, your brain reaches for quick energy and comfort. What you really need is rest.\n\nOne step: if you're hungry, eat a normal snack. Then lie down, take a shower, or go to bed early.\n\nCan you give yourself permission to rest tonight?"]},
+ {k:'sad',re:/\bsad\b|crying|\bcry\b|\bdown\b|depress|\blow\b|hopeless|miserable|awful|terrible|hate myself|worthless/i,
+  r:["I'm sorry you're feeling this low. You're allowed to feel sad without having to fix it right away.\n\nOne step: wrap yourself in something warm, put on a gentle song, and let the feeling be there for a few minutes. It will move.\n\nWhat would comfort you for longer than ten minutes?"]},
+ {k:'evening',re:/evening|tonight|at night|\blate\b|after dinner|before bed|netflix|\btv\b|couch|sofa/i,
+  r:["Evenings are often the hardest time. Tiredness, being alone and a quiet kitchen all add up.\n\nOne step: if you've had dinner, make a small planned evening snack and eat it sitting down. Then leave the kitchen and close the door.\n\nWhat's one cosy thing you could do instead tonight?"]},
+ {k:'craving',re:/urge|crav|want to (eat|binge)|wanna (eat|binge)|about to binge|going to binge|can'?t stop thinking about food|food|chocolate|sweets|sugar|snack|fridge|kitchen|pantry|chips|ice ?cream|cookies|pizza|eat everything/i,
+  r:["Thank you for pausing to write this. That's already you riding the wave instead of being pulled under.\n\nOne step: wait 15 minutes before deciding anything about food. Set the timer and breathe with the circle.\n\nWhat do you think you really need right now: food, rest, comfort, or company?",
+     "Wanting to eat isn't a command. You can notice the urge and still choose.\n\nAre you physically hungry? If so, a planned snack is care, not failure. If not, could you try one thing from your distraction list?"],acts:[['Ride the wave','surf'],['Ideas','distract']]},
+];
+const DEFAULTS=["Thank you for telling me. Whatever is happening, you don't have to act on the urge right now.\n\nOne step: put a hand on your chest and take five slow breaths, in for 4, out for 6.\n\nHow are you feeling in your body right now?",
+ "I hear you. Let's check in with HALT: are you Hungry, Angry, Lonely or Tired? Often the urge is one of those in disguise.\n\nWhich one fits best?",
+ "That makes sense. Feelings rise and fall like waves, and this one will pass too.\n\nWhat would help you feel even a little calmer in the next ten minutes?"];
+const SHORT_YES=/^(yes|yeah|yep|ok|okay|sure|i will|i'?ll try|done|did it|thanks|thank you)\b/i;
+const SHORT_NO=/^(no|nope|not really|i can'?t|i don'?t know|idk|dunno)\b/i;
+
+function guidedReply(history){
+  const mine=history.filter(m=>m.role==='me'),last=mine[mine.length-1].text,prev=history.filter(m=>m.role==='cw');
+  const used=k=>prev.filter(m=>m.k===k).length;
+  if(SHORT_YES.test(last.trim())&&last.length<40)return{k:'yes',text:"That's really good. Every time you pause like this, you're teaching your brain that urges pass.\n\nHow strong is the urge now, from 0 to 10?"};
+  if(SHORT_NO.test(last.trim())&&last.length<40)return{k:'no',text:"That's okay. You don't need the perfect answer. Just stay with me for a moment.\n\nTry this: name five things you can see around you, right now. Then tell me what's going on underneath, if you can."};
+  if(/^\s*\d{1,2}\s*$/.test(last)){const n=+last;return{k:'num',text:n<=3?"That's low. The wave is passing. Well done for riding it out.\n\nIs there something kind you could do for yourself now?":n<=6?"It's easing a bit. Give it a few more minutes. Urges peak and fall on their own.\n\nWant to keep breathing with the timer?":"It's still strong, and that's okay. Strong doesn't mean you have to act on it.\n\nLet's ride it together with the timer, or try grounding.",acts:n>3?[['Ride the wave','surf'],['Grounding','ground']]:null}}
+  // Pick the first matching topic, rotating through its replies so it doesn't repeat itself.
+  for(const t of TOPICS){if(t.re.test(last)){const i=used(t.k);return{k:t.k,text:t.r[i%t.r.length],acts:t.acts}}}
+  return{k:'default',text:DEFAULTS[used('default')%DEFAULTS.length]};
+}
+async function replyTo(history){
+  // Future: try an AI backend here and return {text}; on any error fall back to the guided reply.
+  return guidedReply(history);
+}
+
+function chatRender(){
+  const log=$('#chatLog'),msgs=S.chat||[];
+  log.innerHTML=(msgs.length?'':'<div class="msg cw">Tell me what\'s happening. I\'m here.</div>')+msgs.map((m,i)=>{
+    const cls='msg '+(m.role==='me'?'me':'cw')+(m.crisis?' crisis':'');
+    const links=(m.links||[]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ');
+    const acts=m.acts&&m.acts.length&&i===msgs.length-1?`<div class="msgacts">${m.acts.map(([t,a])=>`<button type="button" data-act="${esc(a)}">${esc(t)}</button>`).join('')}</div>`:'';
+    return `<div class="${cls}">${esc(m.text)}${links?`<div style="margin-top:8px">${links}</div>`:''}${acts}</div>`;
+  }).join('');
+  requestAnimationFrame(()=>{const o=$('#chatOv');o.scrollTop=o.scrollHeight});
+}
+function openChat(){chatRender();open('#chatOv');setTimeout(()=>$('#chatIn').focus(),50)}
+$('#talkBtn').onclick=openChat;
+$('#talkFromUrge').onclick=openChat;
+$('#chatClose').onclick=()=>close('#chatOv');
+$('#chatClear').onclick=()=>{S.chat=[];saveState();chatRender()};
+let chatBusy=false;
+$('#chatForm').onsubmit=async e=>{
+  e.preventDefault();const inp=$('#chatIn'),text=inp.value.trim();if(!text||chatBusy)return;
+  S.chat=(S.chat||[]).concat({role:'me',text,at:Date.now()}).slice(-200);inp.value='';inp.style.height='';saveState();chatRender();
+  chatBusy=true;$('#chatLog').insertAdjacentHTML('beforeend','<div class="msg cw typing" id="typing">• • •</div>');
+  let r;
+  if(CRISIS.test(text))r=CRISIS_REPLY;
+  else{try{r=await replyTo(S.chat)}catch(err){r=guidedReply(S.chat)}}
+  await new Promise(res=>setTimeout(res,700));
+  S.chat.push({role:'cw',text:r.text,k:r.k,crisis:!!r.crisis,links:r.links||null,acts:r.acts||null,at:Date.now()});
+  S.chat=S.chat.slice(-200);saveState();chatBusy=false;chatRender();
+};
+$('#chatIn').addEventListener('input',e=>{const t=e.target;t.style.height='';t.style.height=Math.min(t.scrollHeight,140)+'px'});
+$('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#chatForm').requestSubmit()}});
+$('#chatLog').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;close('#chatOv');
+  if(a==='slip'){openSlip();return}
+  if($('#ov').hidden)startUrge();tab(a)});
 render();
 
 // navigation
 const VIEWS=['home','patterns','journal','support'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';VIEWS.forEach(k=>$('#v-'+k).hidden=k!==v);document.querySelectorAll('.tabbar a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)&&a.setAttribute('aria-current','page'));$('#seg').style.visibility=v==='home'?'visible':'hidden';window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();
-const DAILY=REF.map(r=>r[1]).concat(PROMPTS);
-$('#daily').textContent=DAILY[Math.floor(Date.now()/864e5)%DAILY.length];
-if(new URLSearchParams(location.search).get('urge'))startUrge();
+// daily reminder: a new one each calendar day, none repeated until the whole list has been shown
+const DAILY=REF.map(r=>r[1]).concat([
+'Every urge you ride out teaches your brain that urges pass.',
+'If you are truly hungry, a planned meal or snack is care, not failure.',
+'Wanting to eat isn\'t a command. You can want something and still choose.',
+'Eat something within an hour of waking up today.',
+'A planned snack this afternoon is protection, not a lapse.',
+'Sit down to eat, on a plate, without a screen.',
+'No food is forbidden. Restriction is what sets up a binge.',
+'Progress isn\'t a straight line. Every binge-free day still counts.',
+'Notice one thing your body did for you today.',
+'You are allowed to rest before you are exhausted.',
+'Be as kind to yourself today as you would be to a friend.',
+'Feelings are visitors. Let them come and go.',
+'Drink a glass of water and take three slow breaths.',
+'Name what you feel. Naming it makes it smaller.',
+'Evenings can be hard. Plan something gentle for yours.',
+'Food can\'t fix loneliness. Who could you message today?',
+'Stress is real. A short walk helps more than a snack.',
+'Your worth has nothing to do with what you ate.',
+'Small steady habits beat big promises.',
+'You don\'t need to earn your meals.',
+'Being tired is a reason to sleep, not to eat.',
+'If you slip today, the next meal is the fresh start.',
+'Notice the urge, breathe, and give it twenty minutes.',
+'Hunger is a signal, not an enemy.',
+'You have got through every hard moment so far.',
+'Comfort that lasts: a bath, a call, a song, fresh air.',
+'Today, one regular meal at a time is enough.',
+'You are learning a skill, and skills take practice.',
+'Check in with yourself at lunchtime: how are you, really?',
+'Celebrate a small win today, out loud.',
+'Boredom passes faster when your hands are busy.',
+'Kind words to yourself change what happens next.',
+'Plan tomorrow\'s meals tonight, so you don\'t have to decide when hungry.',
+'Your body is not a project. It is your home.',
+'Slow down at your next meal and actually taste it.',
+'You can feel uncomfortable and still be okay.',
+'Rest, food and people. Which do you need most today?',
+'One calm choice is enough for right now.'
+]);
+function dailyPick(){
+  // Each cycle shows half A shuffled, then half B shuffled, so a reminder never comes back within about three weeks.
+  const N=DAILY.length,day=diff('2024-01-01',today()),cycle=Math.floor(day/N),ids=[...Array(N).keys()];
+  const mix=list=>list.sort((a,b)=>rnd(a,cycle+1)-rnd(b,cycle+1));
+  const order=mix(ids.filter(i=>i%2===0)).concat(mix(ids.filter(i=>i%2===1)));
+  return DAILY[order[((day%N)+N)%N]];
+}
+let shownDay='';
+function newDay(){const t=today();if(t===shownDay)return;shownDay=t;$('#daily').textContent=dailyPick();render()}
+newDay();
+// The app can stay open for days on a phone, so check for a new day whenever it comes back and once a minute.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay()});
+addEventListener('focus',newDay);setInterval(newDay,60000);
+window.cwStartUrge=startUrge;
+if(new URLSearchParams(location.search).get('urge')||window.__CW_OPEN_URGE)startUrge();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 // backup
-$('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'calm-waters',v:1,saved:new Date().toISOString(),state:S,log:LOG},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='calm-waters-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup saved to your downloads.')};
+$('#exportBtn').onclick=()=>{if(NATIVE){toNative({type:'export',filename:'calm-waters-backup-'+today()+'.json',json:JSON.stringify({app:'calm-waters',v:1,saved:new Date().toISOString(),state:S,log:LOG})});return}const blob=new Blob([JSON.stringify({app:'calm-waters',v:1,saved:new Date().toISOString(),state:S,log:LOG},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='calm-waters-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup saved to your downloads.')};
 $('#importFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('#importMsg');m.hidden=false;
   try{const d=JSON.parse(await f.text());if(d.app!=='calm-waters'||!d.state||!Array.isArray(d.log))throw 0;S=Object.assign({start:today(),since:today(),best:0,slips:[],distract:DISTRACT.slice()},d.state);LOG=d.log;cache();render();m.textContent='Backup restored from '+fmt(String(d.saved||today()).slice(0,10))+'.'}
   catch(err){m.textContent='That file doesn\'t look like a Calm Waters backup, so nothing was changed.'}};
 // install
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
 $('#installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#installBtn').hidden=true};
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#installPanel').hidden=true;
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if(NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#installPanel').hidden=true;
+if(!NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }
 </script>
 </body>
