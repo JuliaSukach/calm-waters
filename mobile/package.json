@@ -4,14 +4,17 @@
   "main": "index.ts",
   "dependencies": {
     "@bacons/apple-targets": "^5.0.0",
+    "@kingstinct/react-native-healthkit": "^16.2.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~55.0.32",
+    "expo-build-properties": "~55.0.18",
     "expo-dev-client": "~55.0.41",
     "expo-linking": "~55.0.17",
     "expo-status-bar": "~55.0.6",
     "expo-system-ui": "~55.0.22",
     "react": "19.2.0",
     "react-native": "0.83.10",
+    "react-native-nitro-modules": "^0.37.2",
     "react-native-webview": "13.16.0"
   },
   "devDependencies": {

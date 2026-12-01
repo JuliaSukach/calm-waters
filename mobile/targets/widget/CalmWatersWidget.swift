@@ -24,6 +24,7 @@ struct CWEntry: TimelineEntry {
   let hasData: Bool
   var tick: Int = 0     // animation step: fish swim, plants sway, bubbles rise between steps
   var fed: Bool = false // just tapped "feed" (sea) or "rain" (forest)
+  var feedStep: Int = 0  // 0...3 while fed: the food sinks (or rain falls) a little further each step
 
   static let sample = CWEntry(date: Date(), streak: 12, total: 23, wins: 4, forest: false, hasData: true)
 }
@@ -76,9 +77,12 @@ struct FeedIntent: AppIntent {
   }
 }
 
-// MARK: - Timeline: a new animation step every 10 minutes for the next 6 hours
+// MARK: - Timeline: a new animation step every minute for the next 2 hours.
+// iOS can't play continuous animation in a widget; it animates (for up to ~2 s) each time the entry changes.
+// Entries inside one timeline don't use the daily reload budget, so 120 one-minute steps cost one reload per 2 hours.
 
-private let step: TimeInterval = 600
+private let step: TimeInterval = 60
+private let steps = 120
 
 struct Provider: TimelineProvider {
   func placeholder(in context: Context) -> CWEntry { .sample }
@@ -93,18 +97,36 @@ struct Provider: TimelineProvider {
     let fedAt = UserDefaults(suiteName: appGroup)?.double(forKey: "fedAt") ?? 0
     let fed = now.timeIntervalSince1970 - fedAt < 10
     let nowTick = Int(now.timeIntervalSince1970 / step)
-    var entries = [Calc.entry(at: now, tick: nowTick, fed: fed)]
+    var entries: [CWEntry] = []
     if fed {
-      // Let them eat for a minute, then swim on.
-      entries.append(Calc.entry(at: now.addingTimeInterval(60), tick: nowTick + 1))
+      // A tap plays a short burst: the food drops, everything moves a few times, then they swim on.
+      for k in 0..<6 {
+        var e = Calc.entry(at: now.addingTimeInterval(Double(k) * 2.5), tick: nowTick + 1000 + k, fed: k < 4)
+        e.feedStep = k
+        entries.append(e)
+      }
+    } else {
+      entries.append(Calc.entry(at: now, tick: nowTick))
     }
-    for k in 1...36 {
+    for k in 1...steps {
       let t = TimeInterval(nowTick + k) * step
       let date = Date(timeIntervalSince1970: t + 2)
       if let last = entries.last, date <= last.date { continue }
       entries.append(Calc.entry(at: date, tick: nowTick + k + 1))
     }
-    completion(Timeline(entries: entries, policy: .atEnd))
+    // iOS may postpone the reload after the animation window (often overnight), so also schedule an entry
+    // just after each of the next 7 local midnights: the day count then rolls over even without a reload.
+    let animationEnd = entries.last?.date ?? now
+    var midnight = Calendar.current.startOfDay(for: now)
+    for _ in 0..<7 {
+      guard let next = Calendar.current.date(byAdding: .day, value: 1, to: midnight) else { break }
+      midnight = next
+      let date = midnight.addingTimeInterval(5)
+      if date <= animationEnd { continue }
+      entries.append(Calc.entry(at: date, tick: Int(date.timeIntervalSince1970 / step)))
+    }
+    entries.sort { $0.date < $1.date }
+    completion(Timeline(entries: entries, policy: .after(animationEnd)))
   }
 }
 
@@ -144,6 +166,11 @@ private struct Fish: Identifiable {
   let x: CGFloat, y: CGFloat, s: CGFloat
   let facing: CGFloat
   let color: Color
+}
+
+private struct Bubble: Identifiable {
+  let id: String
+  let x: CGFloat, y: CGFloat, r: CGFloat
 }
 
 private struct Tree: Identifiable {
@@ -195,7 +222,34 @@ struct SceneView: View {
     sand.addLine(to: CGPoint(x: 0, y: h - 12))
     sand.addQuadCurve(to: CGPoint(x: w, y: h - 10), control: CGPoint(x: w * 0.5, y: h - 20))
     sand.addLine(to: CGPoint(x: w, y: h))
-    ctx.fill(sand, with: .color(Color(red: 0.89, green: 0.79, blue: 0.56)))
+    ctx.fill(sand, with: .color(Color(red: 0.95, green: 0.85, blue: 0.62)))
+    ctx.stroke(sand, with: .color(Color(red: 0.59, green: 0.43, blue: 0.2).opacity(0.45)), lineWidth: 1.5)
+    // Cartoon details, static: a coral, a rock, a shell and a little starfish on the sand.
+    let outline = Color(red: 0.05, green: 0.16, blue: 0.19).opacity(0.55)
+    func branch(_ x: CGFloat, _ y: CGFloat, _ a: CGFloat, _ l: CGFloat, _ d: Int, _ col: Color) {
+      guard d < 3 else { return }
+      let x1 = x + cos(a) * l, y1 = y + sin(a) * l
+      var p = Path(); p.move(to: CGPoint(x: x, y: y)); p.addLine(to: CGPoint(x: x1, y: y1))
+      ctx.stroke(p, with: .color(outline), style: StrokeStyle(lineWidth: CGFloat(5 - d) + 1.5, lineCap: .round))
+      ctx.stroke(p, with: .color(col), style: StrokeStyle(lineWidth: CGFloat(5 - d), lineCap: .round))
+      branch(x1, y1, a - 0.5, l * 0.7, d + 1, col); branch(x1, y1, a + 0.45, l * 0.7, d + 1, col)
+    }
+    branch(w * 0.62, h - 15, -.pi / 2, h * 0.09, 0, Color(red: 1, green: 0.56, blue: 0.69))
+    let rock = Path(ellipseIn: CGRect(x: w * 0.8 - 16, y: h - 26, width: 32, height: 24))
+    ctx.fill(rock, with: .color(Color(red: 0.53, green: 0.59, blue: 0.63))); ctx.stroke(rock, with: .color(outline), lineWidth: 1.2)
+    var star = Path()
+    let sc = CGPoint(x: w * 0.36, y: h - 6)
+    for k in 0..<10 {
+      let a = CGFloat(k) * .pi / 5 - .pi / 2, r: CGFloat = k % 2 == 0 ? 5 : 2.4
+      let pt = CGPoint(x: sc.x + cos(a) * r, y: sc.y + sin(a) * r)
+      if k == 0 { star.move(to: pt) } else { star.addLine(to: pt) }
+    }
+    star.closeSubpath()
+    ctx.fill(star, with: .color(Color(red: 1, green: 0.62, blue: 0.41))); ctx.stroke(star, with: .color(outline), lineWidth: 1)
+    var shell = Path()
+    shell.addArc(center: CGPoint(x: w * 0.12, y: h - 4), radius: 4, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
+    shell.closeSubpath()
+    ctx.fill(shell, with: .color(Color(red: 1, green: 0.82, blue: 0.86))); ctx.stroke(shell, with: .color(outline), lineWidth: 1)
   }
 
   private func fishes(_ w: CGFloat, _ h: CGFloat) -> [Fish] {
@@ -220,6 +274,17 @@ struct SceneView: View {
     }
   }
 
+  private func bubbles(_ w: CGFloat, _ h: CGFloat) -> [Bubble] {
+    let stepsPerRise = 4
+    return (0..<4).map { i in
+      let t = entry.tick + i * 3
+      let lap = t / stepsPerRise, step = t % stepsPerRise
+      let x0 = w * CGFloat(i % 2 == 0 ? 0.78 : 0.28) + CGFloat(rnd(lap * 4 + i, 4) * 10 - 5)
+      let y = h * (0.86 - 0.24 * CGFloat(step))
+      return Bubble(id: "\(i)-\(lap)", x: x0 + CGFloat(step % 2 == 0 ? 4 : -4), y: y, r: CGFloat(3 + rnd(lap * 4 + i, 5) * 2.5))
+    }
+  }
+
   @ViewBuilder
   private func seaLayer(_ w: CGFloat, _ h: CGFloat) -> some View {
     let plants = 3 + min(entry.wins, 8)
@@ -232,28 +297,36 @@ struct SceneView: View {
         .rotationEffect(.degrees((entry.tick + i) % 2 == 0 ? 8 : -8), anchor: .bottom)
         .position(x: x, y: h - 13 - ph / 2)
     }
-    ForEach(0..<3, id: \.self) { i in
-      let x = w * CGFloat(0.2 + rnd(entry.tick * 3 + i, 4) * 0.6)
-      let rising = (entry.tick + i) % 3
+    // Bubbles rise in four steps; one that reaches the top fades out and a new one starts at the bottom.
+    ForEach(bubbles(w, h)) { b in
       Circle()
-        .stroke(.white.opacity(0.55), lineWidth: 1)
-        .frame(width: CGFloat(3 + i), height: CGFloat(3 + i))
-        .position(x: x, y: h * CGFloat(0.85 - Double(rising) * 0.3))
-        .opacity(rising == 2 ? 0.3 : 0.8)
+        .stroke(.white.opacity(0.85), lineWidth: 1.5)
+        .frame(width: b.r * 2, height: b.r * 2)
+        .position(x: b.x, y: b.y)
+        .transition(.opacity)
     }
+    // Food drops in at the surface, then sinks a little further at each step.
     if entry.fed {
-      ForEach(0..<7, id: \.self) { i in
+      ForEach(0..<8, id: \.self) { i in
+        let sink = CGFloat(min(entry.feedStep, 3)) / 3
         Circle()
-          .fill(Color(red: 0.95, green: 0.72, blue: 0.45))
-          .frame(width: 3, height: 3)
-          .position(x: w * CGFloat(0.35 + rnd(i, 11) * 0.3), y: h * CGFloat(0.06 + rnd(i, 12) * 0.12))
-          .transition(.move(edge: .top).combined(with: .opacity))
+          .fill(Color(red: 0.96, green: 0.70, blue: 0.40))
+          .frame(width: 5, height: 5)
+          .position(x: w * CGFloat(0.3 + rnd(i, 11) * 0.4) + sink * CGFloat(rnd(i, 13) - 0.5) * 18,
+                    y: h * CGFloat(0.05 + rnd(i, 12) * 0.08) + sink * h * 0.5)
+          .transition(.opacity)
       }
     }
     ForEach(fishes(w, h)) { f in
       ZStack {
         FishShape().fill(f.color)
-        Circle().fill(.white).frame(width: f.s * 0.35, height: f.s * 0.35).offset(x: f.s * 0.6, y: -f.s * 0.12)
+        FishShape().stroke(Color(red: 0.05, green: 0.16, blue: 0.19).opacity(0.55), lineWidth: 1)
+        // Big friendly eye with a highlight, plus a rosy cheek.
+        Circle().fill(.white).frame(width: f.s * 0.5, height: f.s * 0.5)
+          .overlay(Circle().fill(Color(red: 0.06, green: 0.15, blue: 0.17)).frame(width: f.s * 0.28, height: f.s * 0.28).offset(x: f.s * 0.05))
+          .overlay(Circle().fill(.white).frame(width: f.s * 0.1, height: f.s * 0.1).offset(x: f.s * 0.1, y: -f.s * 0.07))
+          .offset(x: f.s * 0.6, y: -f.s * 0.12)
+        Ellipse().fill(Color(red: 1, green: 0.47, blue: 0.59).opacity(0.5)).frame(width: f.s * 0.3, height: f.s * 0.18).offset(x: f.s * 0.35, y: f.s * 0.2)
       }
       .frame(width: f.s * 3, height: f.s * 1.2)
       .scaleEffect(x: f.facing, y: 1)

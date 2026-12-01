@@ -37,7 +37,23 @@
     },
     "plugins": [
       "expo-dev-client",
-      "@bacons/apple-targets"
+      "@bacons/apple-targets",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Calm Waters reads when you've eaten (for example from FatSecret) to remind you to eat regularly and spot times when a binge is more likely. It never shows calories and never writes to Health.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "17.0"
+          }
+        }
+      ]
     ]
   }
 }
